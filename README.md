@@ -1,38 +1,43 @@
+<div align="center">
+
 # AI-Initializer
 
-> 🏗️ Based on [tw93/Mole](https://github.com/tw93/Mole)'s 8 AI architecture patterns — a reusable skill that initializes comprehensive AI configuration for any project.
->
-> 🏗️ 基于 [tw93/Mole](https://github.com/tw93/Mole) 的 8 大 AI 架构模式 — 一个可复用的 Skill，为任意项目初始化完整的 AI 配置体系。
+**One skill → full AI config for any project**
 
-## What It Does / 功能概述
+**一个 Skill → 为任意项目生成完整 AI 配置**
 
-AI-Initializer analyzes your project and generates a complete AI configuration system following 8 proven patterns from the Mole repository:
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Based on Mole](https://img.shields.io/badge/Based%20on-tw93/Mole-8A2BE2.svg)](https://github.com/tw93/Mole)
+[![Patterns](https://img.shields.io/badge/Patterns-8-green.svg)]()
 
-AI-Initializer 分析你的项目，基于 Mole 仓库验证的 8 大模式生成完整的 AI 配置体系：
+Based on [tw93/Mole](https://github.com/tw93/Mole)'s 8 proven AI architecture patterns.
 
-| # | Pattern / 模式 | Description / 描述 |
-|---|---|---|
-| 1 | **Single Source of Truth** / **单一真相源** | `AGENTS.md` serves all AI agents; `CLAUDE.md` is a symlink / `AGENTS.md` 服务所有 AI 代理；`CLAUDE.md` 为符号链接 |
-| 2 | **Layered Agent Specialization** / **分层代理专业化** | `.claude/agents/` provides narrow-domain reviewer sub-agents / `.claude/agents/` 提供窄域审查子代理 |
-| 3 | **Hook-Driven Auto-Formatting** / **Hook 驱动自动格式化** | PostToolUse hook auto-formats on every edit / PostToolUse 钩子在每次编辑时自动格式化 |
-| 4 | **Skill as Side-Effect Boundary** / **Skill 作为副作用边界** | User-only skills with guard rails for irreversible actions / 用户技能配备护栏，防止不可逆操作 |
-| 5 | **Cross-Tool Minimal Coverage** / **跨工具最小覆盖** | Cursor/Windsurf/Cline/Codex/Gemini configs translated from AGENTS.md / 从 AGENTS.md 翻译生成各工具配置 |
-| 6 | **Pitfall Documentation** / **陷阱文档** | Living memory of real bugs with root cause analysis / 记录真实 bug 及根因分析的活记忆 |
-| 7 | **Hotspot Ownership Mapping** / **热点所有权映射** | Critical files mapped to required test commands / 关键文件映射到必须运行的测试命令 |
-| 8 | **Safety Contract Architecture** / **安全合约架构** | P0/P1/P2 severity tiers with deterministic enforcement / P0/P1/P2 严重性分级，确定性执行 |
+基于 [tw93/Mole](https://github.com/tw93/Mole) 验证的 8 大 AI 架构模式。
 
-## Installation / 安装
+[English](#-quick-start) · [中文](#-快速开始) · [Examples](examples/README.md)
 
-### Method 1: Claude Code Plugin (Recommended) / 方式 1：Claude Code 插件（推荐）
+</div>
+
+---
+
+## ⚡ Quick Start
+
+**3 steps to AI-ify your project / 3 步让你的项目拥有完整 AI 配置：**
 
 ```bash
+# 1. Install / 安装
 claude /plugin install github:your-username/AI-Initializer
-```
 
-Then run `/initializer` in any project. / 然后在任意项目中运行 `/initializer`。
+# 2. Run / 运行
+cd your-project && /initializer
 
-### Method 2: Manual Copy / 方式 2：手动复制
+# 3. Done ✓ / 完成 ✓
+``>
 
+<details>
+<summary>Other install methods / 其他安装方式</summary>
+
+**Manual copy / 手动复制：**
 ```bash
 git clone https://github.com/your-username/AI-Initializer
 cd your-project
@@ -40,93 +45,170 @@ mkdir -p .claude/skills/initializer
 cp -r AI-Initializer/{SKILL.md,templates,prompts} .claude/skills/initializer/
 ```
 
-### Method 3: CLI Script / 方式 3：CLI 脚本
-
+**CLI script (works without Claude Code) / CLI 脚本（无需 Claude Code）：**
 ```bash
 git clone https://github.com/your-username/AI-Initializer
 cd your-project
 bash AI-Initializer/scripts/init.sh
-```
+``>
 
-Interactive prompts guide you through setup. Generates basic templates with variable substitution (less intelligent than the skill version but works without Claude Code).
+</details>
 
-交互式提示引导你完成设置。生成带变量替换的基础模板（不如 Skill 版智能，但无需 Claude Code 即可使用）。
+---
 
-## Usage / 使用方式
+## ✨ What It Does / 功能概述
 
-### Claude Code Skill / Claude Code 技能
+`/initializer` analyzes your project and generates a **complete AI configuration system** in 10 phases:
 
-In any project directory, type: / 在任意项目目录中输入：
+`/initializer` 分析你的项目，通过 10 个阶段生成**完整的 AI 配置体系**：
 
-```
-/initializer
-```
+| Phase / 阶段 | What happens / 生成内容 |
+|---|---|
+| 1. Analyze | Detect language, framework, structure, existing configs / 检测语言、框架、结构、已有配置 |
+| 2. AGENTS.md | Single source of truth for all AI tools / 所有 AI 工具的单一真相源 |
+| 3. Hotspots | Critical files → required test commands / 关键文件 → 必须运行的测试命令 |
+| 4. Pitfalls | Real bugs with root cause analysis / 真实 bug 及根因分析 |
+| 5. Contracts | P0/P1/P2 safety tiers / P0/P1/P2 安全分级 |
+| 6. Sub-agents | Specialized reviewer agents / 专业化审查子代理 |
+| 7. Hooks | Auto-format on every edit / 每次编辑自动格式化 |
+| 8. Cross-tool | Cursor/Windsurf/Cline/Codex/Gemini rules / 跨工具规则翻译 |
+| 9. Skills | Update-config skill template / 配置同步技能模板 |
+| 10. Cleanup | Remove scattered AI configs → `.scaffold-backup/` / 清理零散配置 → `.scaffold-backup/` |
 
-The skill will: / 技能将会：
-1. **Analyze** your project (language, framework, structure, existing configs) / **分析** 你的项目（语言、框架、结构、已有配置）
-2. **Ask** you about preferences (AI tools, sub-agents, safety contracts) / **询问** 你的偏好（AI 工具、子代理、安全合约）
-3. **Generate** all configuration files tailored to your project / **生成** 所有针对你项目定制的配置文件
-4. **Clean up** any existing scattered AI configs / **清理** 已有的零散 AI 配置
+---
 
-### CLI Script / CLI 脚本
+## 🧬 The 8 Patterns / 8 大模式
 
-```bash
-bash scripts/init.sh [project-path]
-```
+Based on what makes Mole's AI config work at scale:
 
-Interactive prompts guide you through setup. Generates basic templates with variable substitution (less intelligent than the skill version but works without Claude Code).
+基于 Mole 的 AI 配置在规模化项目中行之有效的模式：
 
-交互式提示引导完成设置。生成带变量替换的基础模板（不如 Skill 版智能，但无需 Claude Code）。
+<table>
+<tr>
+<td width="50%">
 
-## Supported Project Types / 支持的项目类型
+### 1 · Single Source of Truth
+### 单一真相源
+`AGENTS.md` → all AI tools read the same document. `CLAUDE.md` is just a symlink.
+`AGENTS.md` → 所有 AI 工具读取同一份文档。`CLAUDE.md` 仅是符号链接。
 
-| Language / 语言 | Format Hook / 格式化钩子 | Key Sub-Agents / 关键子代理 |
-|---|---|---|
-| Shell/Bash | shfmt | bash compatibility reviewer, safety reviewer / bash 兼容性审查、安全审查 |
-| Go | goimports/gofmt | concurrency reviewer, error handling reviewer / 并发审查、错误处理审查 |
-| JS/TS/Node | prettier/eslint | type safety reviewer, dependency reviewer / 类型安全审查、依赖审查 |
-| Python | ruff/black | typing reviewer, security reviewer / 类型审查、安全审查 |
-| Rust | rustfmt/clippy | unsafe reviewer, memory reviewer / unsafe 审查、内存审查 |
-| Java | google-java-format | null-safety reviewer, concurrency reviewer / 空安全审查、并发审查 |
+### 2 · Layered Agents
+### 分层代理
+`.claude/agents/` adds narrow-domain reviewers — deterministic output, binary verdicts.
+`.claude/agents/` 添加窄域审查代理 — 确定性输出，二元裁决。
 
-## Generated File Structure / 生成的文件结构
+### 3 · Hook-Driven Format
+### Hook 驱动格式化
+PostToolUse hook auto-formats every file Claude edits. No formatting drift.
+PostToolUse 钩子自动格式化 Claude 编辑的每个文件。无格式漂移。
 
-After initialization, your project will have: / 初始化后，你的项目将包含：
+</td>
+<td width="50%">
+
+### 4 · Skill as Boundary
+### Skill 作为边界
+User-only skills with guard rails for irreversible actions (publishing, deleting).
+用户技能配备护栏，防止不可逆操作（发布、删除等）。
+
+### 5 · Cross-Tool Coverage
+### 跨工具覆盖
+Cursor/Windsurf/Cline/Codex/Gemini — translated from AGENTS.md, not rewritten.
+从 AGENTS.md 翻译生成，而非重写。
+
+### 6 · Pitfall Memory
+### 陷阱记忆
+Living docs of real bugs with root causes. Prevents repeat mistakes.
+记录真实 bug 及根因的活文档。防止重复犯错。
+
+### 7 · Hotspot Ownership
+### 热点所有权
+Critical files → domain → required test commands. Actionable immediately.
+关键文件 → 领域 → 必须运行的测试命令。即刻可执行。
+
+### 8 · Safety Contracts
+### 安全合约
+P0/P1/P2 severity tiers, deterministic enforcement, scope boundaries.
+P0/P1/P2 严重性分级，确定性执行，范围边界明确。
+
+</td>
+</tr>
+</table>
+
+---
+
+## 🗂️ Generated Structure / 生成结构
+
+After `/initializer`, your project looks like this:
+
+运行 `/initializer` 后，你的项目结构如下：
 
 ```
 your-project/
-├── AGENTS.md                  # Single source of truth for all AI agents / 所有 AI 代理的单一真相源
-├── CLAUDE.md                  # Symlink or copy of AGENTS.md / AGENTS.md 的符号链接或副本
+├── AGENTS.md                  # ← All AI tools read this / 所有 AI 工具读取此文件
+├── CLAUDE.md                  # ← symlink → AGENTS.md / 符号链接
 ├── .claude/
-│   ├── settings.json          # Hook configuration (auto-format) / 钩子配置（自动格式化）
-│   ├── agents/                # Specialized reviewer sub-agents / 专业化审查子代理
+│   ├── settings.json          # Hook config / 钩子配置
+│   ├── agents/                # Reviewer sub-agents / 审查子代理
 │   │   ├── safety-reviewer.md
 │   │   ├── portability-reviewer.md
 │   │   └── ...
 │   ├── hooks/
-│   │   └── format-on-edit.sh  # Auto-format on every Claude edit / 每次 Claude 编辑时自动格式化
+│   │   └── format-on-edit.sh  # Auto-format / 自动格式化
 │   └── skills/
 │       └── update-config/
-│           └── SKILL.md       # One-click config sync skill / 一键配置同步技能
-├── .cursor/rules/             # (if Cursor selected) Translated from AGENTS.md / （如选择 Cursor）从 AGENTS.md 翻译
-├── .windsurfrules             # (if Windsurf selected) Translated from AGENTS.md / （如选择 Windsurf）从 AGENTS.md 翻译
-└── .scaffold-backup/          # Cleaned-up old AI configs moved here / 清理的旧 AI 配置移至此处
+│           └── SKILL.md       # Config sync / 配置同步
+├── .cursor/rules/             # ← Translated from AGENTS.md / 从 AGENTS.md 翻译
+│   ├── project-rules.mdc
+│   └── test-safety.mdc
+└── .scaffold-backup/          # Old configs moved here / 旧配置移至此
 ```
 
-## Philosophy / 设计理念
+<details>
+<summary>Supported project types / 支持的项目类型</summary>
 
-**One document, many tools.** Write your project knowledge once in `AGENTS.md`, and every AI tool (Claude Code, Cursor, Windsurf, Cline, Codex, Gemini) gets the same instructions — translated with minimal overhead, never duplicated.
+| Language / 语言 | Format Hook / 格式化钩子 | Sub-Agents / 子代理 |
+|---|---|---|
+| Shell/Bash | `shfmt` | bash compatibility, safety / bash 兼容性、安全 |
+| Go | `goimports` / `gofmt` | concurrency, error handling / 并发、错误处理 |
+| JS/TS/Node | `prettier` / `eslint` | type safety, dependency / 类型安全、依赖 |
+| Python | `ruff` / `black` | typing, security / 类型、安全 |
+| Rust | `rustfmt` / `clippy` | unsafe, memory / unsafe、内存 |
+| Java | `google-java-format` | null-safety, concurrency / 空安全、并发 |
 
-**一份文档，多种工具。** 在 `AGENTS.md` 中一次写下项目知识，所有 AI 工具（Claude Code、Cursor、Windsurf、Cline、Codex、Gemini）获得相同指令 — 最小开销翻译，永不重复。
+The skill auto-detects your project language and selects the appropriate templates. If your project uses multiple languages, it generates combined configurations.
 
-**Safety as contracts, not suggestions.** When your project has destructive operations (file deletion, database mutations, system modifications), AI-Initializer generates enforceable safety contracts with severity tiers and deterministic reviewer sub-agents.
+Skill 自动检测项目语言并选择合适的模板。多语言项目会生成组合配置。
 
-**安全即合约，而非建议。** 当项目涉及破坏性操作（文件删除、数据库变更、系统修改），AI-Initializer 生成可执行的安全合约，含严重性分级和确定性审查子代理。
+</details>
 
-**Living memory, not static docs.** Pitfall documentation captures real bugs with root causes. Hotspot ownership maps critical files to required test commands. These grow with your project.
+---
 
-**活记忆，而非静态文档。** 陷阱文档记录真实 bug 及根因。热点所有权映射关键文件到必须运行的测试命令。这些随项目一起成长。
+## 💡 Philosophy / 设计理念
 
-## License / 许可证
+> **One document, many tools.** / **一份文档，多种工具。**
+>
+> Write once in `AGENTS.md` — every AI tool gets the same instructions, translated with minimal overhead, never duplicated.
+> 在 `AGENTS.md` 中一次写下 — 所有 AI 工具获得相同指令，最小开销翻译，永不重复。
 
-MIT
+> **Safety as contracts, not suggestions.** / **安全即合约，而非建议。**
+>
+> Destructive operations get enforceable contracts with severity tiers and deterministic reviewers — not gentle warnings that AI agents ignore.
+> 破坏性操作获得可执行合约，含严重性分级和确定性审查代理 — 而非 AI 代理会忽略的温和警告。
+
+> **Living memory, not static docs.** / **活记忆，而非静态文档。**
+>
+> Pitfall docs capture real bugs with root causes. Hotspot maps link files to test commands. These grow with your project.
+> 陷阱文档记录真实 bug 及根因。热点映射链接文件到测试命令。这些随项目一起成长。
+
+---
+
+## 🔗 Acknowledgments / 致谢
+
+- [tw93/Mole](https://github.com/tw93/Mole) — The 8 patterns are extracted from Mole's production AI configuration. / 8 大模式源自 Mole 的生产级 AI 配置。
+- [othneildrew/Best-README-Template](https://github.com/othneildrew/Best-README-Template) — README structure inspiration. / README 结构灵感来源。
+
+---
+
+## 📄 License / 许可证
+
+[MIT](LICENSE)

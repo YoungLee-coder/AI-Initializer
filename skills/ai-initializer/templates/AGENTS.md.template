@@ -1,0 +1,57 @@
+# {{PROJECT_NAME}} Agent Guide
+
+This file is the shared source of truth for any AI agent working on this repo (Claude Code, Codex, Cursor, etc.). `CLAUDE.md` is a symlink to this file. Put machine-specific or personal overrides in `AGENTS.local.md` / `CLAUDE.local.md`; both are gitignored.
+
+## Project
+
+{{ONE_PARAGRAPH: what it is, who uses it, and the one constraint that shapes how you work on it.}}
+
+## Repository Map
+
+{{BULLET_PER_DIR: `path/` — what lives here and its responsibility. Call out the entry point.}}
+- `{{path}}` — {{role}}.
+
+## Commands
+
+```bash
+{{BUILD_COMMAND}}
+{{TEST_COMMAND}}
+{{RUN_ONE_TEST_COMMAND}}
+{{LINT_COMMAND}}
+{{FORMAT_COMMAND}}
+```
+
+{{Note any required env vars or flags here.}}
+
+<!-- Keep the sections below only if they apply to this project. Delete the rest. -->
+
+## Critical Safety Rules
+
+<!-- Only if the project has destructive / risky operations. Otherwise delete this section. -->
+- {{never do X / always route through Y, with a one-line reason}}.
+
+## Working Rules
+
+- {{convention or helper to use instead of a raw primitive}}.
+- {{commit / formatting / naming rule}}.
+- {{known gotcha that has bitten before, with why}}.
+
+## Hotspot Ownership
+
+<!-- Only for intentionally-large files that shouldn't be split on sight. Otherwise delete. -->
+- `{{file}}` owns {{responsibility}}. Run `{{tests}}` when touching it.
+
+## Verification
+
+- {{Change type}}: run `{{command}}`.
+- Documentation-only changes: check links and commands.
+
+## GitHub Operations
+
+<!-- Only if there are project-specific GitHub conventions. Otherwise delete. -->
+- {{issue-closing wording / PR conventions / labels}}.
+
+## Release
+
+<!-- Only if the project publishes releases. Otherwise delete. -->
+- {{tag convention, release workflow trigger, notes format, pre-flight checklist}}.

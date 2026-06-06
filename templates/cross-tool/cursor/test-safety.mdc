@@ -1,0 +1,20 @@
+---
+description: Test safety rules for {{PROJECT_NAME}}
+globs: ["{{TEST_GLOB}}"]
+alwaysApply: false
+---
+
+# {{PROJECT_NAME}} — Test Safety Rules
+
+## Critical Test Safety
+
+1. **Default test/verification commands must use `{{NO_AUTH_FLAG}}=1`**. Never run tests that could trigger real system changes.
+2. **Tests must never trigger real sudo, password prompts, Touch ID, or system modifications**.
+3. **Direct sudo/osascript/launchctl calls must be guarded** by `{{TEST_MODE_FLAG}}` or `{{NO_AUTH_FLAG}}`, or fully mocked.
+4. **Prefer focused regression tests first**, then full no-auth verification before release-sensitive changes.
+
+{{TEST_SAFETY_ADDITIONAL}}
+
+---
+
+*See AGENTS.md in the project root for complete test safety rules.*

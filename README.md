@@ -7,14 +7,9 @@
 **一个 Skill → 为任意项目生成完整 AI 配置**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Based on Mole](https://img.shields.io/badge/Based%20on-tw93/Mole-8A2BE2.svg)](https://github.com/tw93/Mole)
 [![Patterns](https://img.shields.io/badge/Patterns-8-green.svg)]()
 
-Based on [tw93/Mole](https://github.com/tw93/Mole)'s 8 proven AI architecture patterns.
-
-基于 [tw93/Mole](https://github.com/tw93/Mole) 验证的 8 大 AI 架构模式。
-
-[English](#-quick-start) · [中文](#-快速开始) · [Examples](examples/README.md)
+[Quick Start](#-quick-start) · [快速开始](#-quick-start) · [Examples](examples/README.md)
 
 </div>
 
@@ -26,31 +21,33 @@ Based on [tw93/Mole](https://github.com/tw93/Mole)'s 8 proven AI architecture pa
 
 ```bash
 # 1. Install / 安装
-claude /plugin install github:your-username/AI-Initializer
+claude /plugin install github:YoungLee-coder/AI-Initializer
 
 # 2. Run / 运行
 cd your-project && /initializer
 
 # 3. Done ✓ / 完成 ✓
-``>
+```
 
 <details>
 <summary>Other install methods / 其他安装方式</summary>
 
 **Manual copy / 手动复制：**
+
 ```bash
-git clone https://github.com/your-username/AI-Initializer
+git clone https://github.com/YoungLee-coder/AI-Initializer
 cd your-project
 mkdir -p .claude/skills/initializer
 cp -r AI-Initializer/{SKILL.md,templates,prompts} .claude/skills/initializer/
 ```
 
 **CLI script (works without Claude Code) / CLI 脚本（无需 Claude Code）：**
+
 ```bash
-git clone https://github.com/your-username/AI-Initializer
+git clone https://github.com/YoungLee-coder/AI-Initializer
 cd your-project
 bash AI-Initializer/scripts/init.sh
-``>
+```
 
 </details>
 
@@ -79,67 +76,22 @@ bash AI-Initializer/scripts/init.sh
 
 ## 🧬 The 8 Patterns / 8 大模式
 
-Based on what makes Mole's AI config work at scale:
-
-基于 Mole 的 AI 配置在规模化项目中行之有效的模式：
-
-<table>
-<tr>
-<td width="50%">
-
-### 1 · Single Source of Truth
-### 单一真相源
-`AGENTS.md` → all AI tools read the same document. `CLAUDE.md` is just a symlink.
-`AGENTS.md` → 所有 AI 工具读取同一份文档。`CLAUDE.md` 仅是符号链接。
-
-### 2 · Layered Agents
-### 分层代理
-`.claude/agents/` adds narrow-domain reviewers — deterministic output, binary verdicts.
-`.claude/agents/` 添加窄域审查代理 — 确定性输出，二元裁决。
-
-### 3 · Hook-Driven Format
-### Hook 驱动格式化
-PostToolUse hook auto-formats every file Claude edits. No formatting drift.
-PostToolUse 钩子自动格式化 Claude 编辑的每个文件。无格式漂移。
-
-</td>
-<td width="50%">
-
-### 4 · Skill as Boundary
-### Skill 作为边界
-User-only skills with guard rails for irreversible actions (publishing, deleting).
-用户技能配备护栏，防止不可逆操作（发布、删除等）。
-
-### 5 · Cross-Tool Coverage
-### 跨工具覆盖
-Cursor/Windsurf/Cline/Codex/Gemini — translated from AGENTS.md, not rewritten.
-从 AGENTS.md 翻译生成，而非重写。
-
-### 6 · Pitfall Memory
-### 陷阱记忆
-Living docs of real bugs with root causes. Prevents repeat mistakes.
-记录真实 bug 及根因的活文档。防止重复犯错。
-
-### 7 · Hotspot Ownership
-### 热点所有权
-Critical files → domain → required test commands. Actionable immediately.
-关键文件 → 领域 → 必须运行的测试命令。即刻可执行。
-
-### 8 · Safety Contracts
-### 安全合约
-P0/P1/P2 severity tiers, deterministic enforcement, scope boundaries.
-P0/P1/P2 严重性分级，确定性执行，范围边界明确。
-
-</td>
-</tr>
-</table>
+| # | Pattern / 模式 | What it does / 作用 |
+|---|---|---|
+| 1 | **Single Source of Truth** / **单一真相源** | `AGENTS.md` → all AI tools read the same document. `CLAUDE.md` is a symlink. / 所有 AI 工具读取同一份文档。`CLAUDE.md` 为符号链接。 |
+| 2 | **Layered Agents** / **分层代理** | `.claude/agents/` adds narrow-domain reviewers — deterministic output, binary verdicts. / 添加窄域审查代理 — 确定性输出，二元裁决。 |
+| 3 | **Hook-Driven Format** / **Hook 驱动格式化** | PostToolUse hook auto-formats every file Claude edits. No formatting drift. / 每次编辑自动格式化。无格式漂移。 |
+| 4 | **Skill as Boundary** / **Skill 作为边界** | User-only skills with guard rails for irreversible actions. / 用户技能配备护栏，防止不可逆操作。 |
+| 5 | **Cross-Tool Coverage** / **跨工具覆盖** | Cursor/Windsurf/Cline/Codex/Gemini — translated from AGENTS.md, not rewritten. / 从 AGENTS.md 翻译生成，而非重写。 |
+| 6 | **Pitfall Memory** / **陷阱记忆** | Living docs of real bugs with root causes. Prevents repeat mistakes. / 记录真实 bug 及根因的活文档。防止重复犯错。 |
+| 7 | **Hotspot Ownership** / **热点所有权** | Critical files → domain → required test commands. Actionable immediately. / 关键文件 → 领域 → 必须运行的测试命令。 |
+| 8 | **Safety Contracts** / **安全合约** | P0/P1/P2 severity tiers, deterministic enforcement, scope boundaries. / P0/P1/P2 严重性分级，确定性执行。 |
 
 ---
 
 ## 🗂️ Generated Structure / 生成结构
 
 After `/initializer`, your project looks like this:
-
 运行 `/initializer` 后，你的项目结构如下：
 
 ```
@@ -204,7 +156,7 @@ Skill 自动检测项目语言并选择合适的模板。多语言项目会生�
 
 ## 🔗 Acknowledgments / 致谢
 
-- [tw93/Mole](https://github.com/tw93/Mole) — The 8 patterns are extracted from Mole's production AI configuration. / 8 大模式源自 Mole 的生产级 AI 配置。
+- [tw93/Mole](https://github.com/tw93/Mole) — Inspired by Mole's production AI architecture patterns. / 灵感源自 Mole 的生产级 AI 架构模式。
 - [othneildrew/Best-README-Template](https://github.com/othneildrew/Best-README-Template) — README structure inspiration. / README 结构灵感来源。
 
 ---

@@ -1,10 +1,10 @@
 # AI Initializer
 
-A reusable [agent skill](https://github.com/vercel-labs/skills) that scaffolds a **single-source-of-truth AI configuration** into any project — modeled on how [tw93/Mole](https://github.com/tw93/Mole) organizes its AI setup.
+A reusable [agent skill](https://github.com/vercel-labs/skills) that scaffolds a **dual-entry-point AI configuration** into any project.
 
-One `AGENTS.md` is the shared brain. Every AI tool — Claude Code, Cursor, Windsurf, Copilot, Cline, Gemini, Codex, opencode — reads it through a **thin adapter**, so there's exactly one place to edit and nothing drifts.
+Two thin entry files — `AGENTS.md` (opencode) and `CLAUDE.md` (Claude Code) — point to shared knowledge in `.ai/`. Both tools read the same content, zero duplication, one place to edit per topic.
 
-> 一个可复用的 **skill**：把 Mole 的 AI 配置架构（单一真源 `AGENTS.md` + 各 IDE 薄适配）一键搭进任意项目。所有 AI 工具读同一份 `AGENTS.md`，只有一处需要维护，永不漂移。
+> 一个可复用的 **skill**：把双入口 AI 配置架构搭进任意项目。`AGENTS.md` 和 `CLAUDE.md` 是薄入口，项目知识放在 `.ai/` 目录，Claude Code 和 opencode 读同一份内容，零重复，一处维护。
 
 ---
 
@@ -34,56 +34,70 @@ In the project you want to configure, ask your agent:
 
 The skill then:
 
-1. **Analyzes the codebase** — language, build/test/lint/format commands, directory layout, test framework, installed formatters.
-2. **Drafts `AGENTS.md`** from that analysis and **shows it to you to confirm/edit**.
-3. **Wires the Claude adapter** — `CLAUDE.md` → `AGENTS.md` symlink + a `.gitignore` block for `*.local.md`.
-4. **Asks which IDEs you use** and generates a thin adapter for each.
-5. **Adds `.claude/` automation** — a format-on-edit hook and a project-tailored `code-reviewer` subagent.
-6. **Verifies & summarizes** what it created.
+1. **Analyzes the codebase** — language, build/test/lint/format commands, directory layout, test framework, installed formatters, safety surfaces, response language.
+2. **Drafts `.ai/` content** — 6 focused files (project, architecture, coding-style, workflow, testing, security) — and **shows them to you to confirm/edit**.
+3. **Writes entry points** — thin `AGENTS.md` + `CLAUDE.md` (both point to `.ai/`) + `opencode.jsonc` (with `instructions` field) + `.gitignore` block.
+4. **Adds `.claude/` automation** — block-dangerous hook, post-edit-check hook, 3 subagents, 3 starter skills, `settings-example.json` (rename to `settings.json` to activate).
+5. **Verifies & summarizes** what it created.
 
 Existing AI config is **backed up to `.ai-init-backup/`**, never silently overwritten.
 
 ## What it generates
 
 ```
-AGENTS.md                      # single source of truth (tracked)
-CLAUDE.md            -> AGENTS.md   (symlink)
-.gitignore                     # + block: ignore *.local.md & settings.local.json
+AGENTS.md                      # thin entry for opencode (tracked)
+CLAUDE.md                      # thin entry for Claude Code (tracked, real file)
+opencode.jsonc                  # opencode config: instructions → .ai/ files (tracked)
+.ai/                            # shared project knowledge (tracked)
+  project.md                    # project background, response language
+  architecture.md                # repository map, hotspot ownership
+  coding-style.md                # conventions, helpers, gotchas
+  workflow.md                    # commands, verification, release flow
+  testing.md                    # test strategy, per-change verification
+  security.md                    # safety rules (optional — only if applicable)
+.gitignore                     # + block: *.local.md, settings.local.json, .opencode/
 .claude/
-  settings.json                # PostToolUse format-on-edit hook
-  hooks/format-on-edit.sh      # dispatches by extension to installed formatters
+  settings-example.json      # hook config (rename to settings.json to activate)
+  hooks/block-dangerous.sh      # blocks rm -rf /, force push, DROP TABLE, etc.
+  hooks/post-edit-check.sh      # formats + lightweight lint/typecheck after edits
   agents/code-reviewer.md      # project-tailored review subagent
-<per chosen IDE>               # thin adapters (see table below)
+  agents/security-auditor.md   # security audit subagent (optional)
+  agents/architect.md          # architectural review subagent
+  skills/implement-feature/     # feature implementation workflow (starter)
+  skills/review-pr/             # PR review workflow (starter)
+  skills/release-check/         # release readiness workflow (starter)
 ```
 
-## IDE adapters
+## How it works
 
-| Tool | What it gets | Reads AGENTS.md natively? |
-|---|---|---|
-| Claude Code | `CLAUDE.md` → `AGENTS.md` symlink | via symlink |
-| Codex | *(nothing)* | ✅ yes |
-| opencode | *(nothing)* | ✅ yes |
-| Gemini CLI | `GEMINI.md` → `AGENTS.md` symlink | via symlink |
-| Cursor | `.cursor/rules/<project>.mdc` | thin adapter |
-| Windsurf | `.windsurf/rules/<project>.md` | thin adapter |
-| GitHub Copilot | `.github/copilot-instructions.md` | thin adapter |
-| Cline | `.clinerules` | thin adapter |
-
-Adapters are **thin** — a pointer to `AGENTS.md` plus a few always-on rules. The content lives in `AGENTS.md` and only there.
+| Component | What it does |
+|---|---|
+| **AGENTS.md** | Thin pointer for opencode: lists `.ai/` files + version marker |
+| **CLAUDE.md** | Thin pointer for Claude Code: lists `.ai/` files + Claude-specific notes |
+| **opencode.jsonc** | `instructions` field explicitly loads `.ai/` files into context |
+| **`.ai/` files** | The real knowledge — project, architecture, conventions, commands, tests, security |
+| **block-dangerous.sh** | PreToolUse hook: blocks catastrophic commands before execution |
+| **post-edit-check.sh** | PostToolUse hook: formats file + runs lightweight checks after edits |
+| **Subagents** | Read-only auditors tailored to this repo's specific recurring mistakes |
 
 ## Why this shape
 
-See [`skills/ai-initializer/references/mole-architecture.md`](skills/ai-initializer/references/mole-architecture.md) for the full rationale. The short version: writing the same project knowledge into every tool's config rots immediately. One source of truth + thin adapters means one place to edit, works for whatever tool each teammate uses, and `AGENTS.md` is the emerging cross-tool standard.
+See [`skills/ai-initializer/references/architecture.md`](skills/ai-initializer/references/architecture.md) for the full rationale. The short version:
+
+- **Two thin entries beat a symlink.** `CLAUDE.md` is a real file (not a symlink) — more robust, can contain Claude-specific notes.
+- **Shared `.ai/` beats a monolithic file.** Focused files are easy to scan, easy to edit independently, fewer merge conflicts.
+- **opencode.jsonc `instructions` is native.** Guaranteed loading mechanism, not a hope that the agent reads a file list.
+- **One knowledge source per topic.** If updating a build command means touching two files, the architecture is broken.
 
 ## Repository layout
 
 ```
 skills/ai-initializer/
-  SKILL.md                     # the workflow the agent follows
-  references/                  # architecture, IDE adapter specs, AGENTS.md guide
-  templates/                   # AGENTS.md skeleton, .claude config, IDE adapter starters
+  SKILL.md                     # the 6-phase workflow the agent follows
+  references/                  # architecture, .ai/ guide, settings merge, version changelog
+  templates/                   # entry points, .ai/ skeletons, opencode.jsonc, .claude config
 ```
 
 ## Credit
 
-The architecture is lifted from [tw93/Mole](https://github.com/tw93/Mole). Packaging follows [vercel-labs/skills](https://github.com/vercel-labs/skills).
+The architecture was originally inspired by [tw93/Mole](https://github.com/tw93/Mole). Packaging follows [vercel-labs/skills](https://github.com/vercel-labs/skills).

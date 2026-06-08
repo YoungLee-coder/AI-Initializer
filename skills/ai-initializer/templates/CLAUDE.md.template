@@ -1,0 +1,15 @@
+<!-- ai-init-version: {{AI_INIT_VERSION}} -->
+# {{PROJECT_NAME}} — Claude Code Instructions
+
+Project knowledge is distributed across `.ai/` (shared with opencode). Read these files before non-trivial work:
+
+- `.ai/project.md` — project background, response language
+- `.ai/architecture.md` — tech stack, repository map, entry points
+- `.ai/coding-style.md` — conventions, helpers, gotchas
+- `.ai/workflow.md` — commands, verification, release flow
+- `.ai/testing.md` — test strategy, per-change verification
+- `.ai/security.md` — safety rules, destructive-op guardrails
+
+Claude-specific notes:
+- {{CLAUDE_SPECIFIC_NOTE: e.g. "Always use Edit tool over Write for existing files." or "Prefer Bash for running tests."}}
+- Put personal overrides in `CLAUDE.local.md` (gitignored).

@@ -1,0 +1,28 @@
+# Development Workflow
+
+## Commands
+
+```bash
+{{BUILD_COMMAND}}
+{{TEST_COMMAND}}
+{{RUN_ONE_TEST_COMMAND}}
+{{LINT_COMMAND}}
+{{FORMAT_COMMAND}}
+```
+
+{{Note any required env vars or flags here.}}
+
+## Verification
+
+- {{Change type}}: run `{{command}}`.
+- Documentation-only changes: check links and commands.
+
+## GitHub Operations
+
+<!-- Only if there are project-specific GitHub conventions. Delete this section otherwise. -->
+- {{issue-closing wording / PR conventions / labels}}.
+
+## Release
+
+<!-- Only if the project publishes releases. Delete this section otherwise. -->
+- {{tag convention, release workflow trigger, notes format, pre-flight checklist}}.

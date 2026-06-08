@@ -1,0 +1,9 @@
+# Testing Strategy
+
+{{TEST_FRAMEWORK: e.g. "Vitest" or "pytest" or "go test"}}
+{{HOW_TO_RUN_ONE_TEST}}
+
+## Per-change verification
+
+<!-- Tie each entry to the Verification section in workflow.md -->
+- {{Change type}}: run `{{specific test or command}}`.

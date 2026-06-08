@@ -1,0 +1,6 @@
+# Security Boundaries
+
+## Critical Safety Rules
+
+<!-- Only if the project has destructive/risky operations. Delete entire file if not applicable. -->
+- {{never do X / always route through Y, with a one-line reason}}.

@@ -1,0 +1,11 @@
+# Architecture
+
+## Repository Map
+
+{{BULLET_PER_DIR: `path/` — what lives here and its responsibility. Call out the entry point.}}
+- `{{path}}` — {{role}}.
+
+## Hotspot Ownership
+
+<!-- Only for intentionally-large files that shouldn't be split on sight. Delete this section if not applicable. -->
+- `{{file}}` owns {{responsibility}}. Run `{{tests}}` when touching it.

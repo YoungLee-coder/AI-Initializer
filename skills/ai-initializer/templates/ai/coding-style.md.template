@@ -1,0 +1,5 @@
+# Coding Style & Conventions
+
+- {{convention or helper to use instead of a raw primitive}}.
+- {{commit / formatting / naming rule}}.
+- {{known gotcha that has bitten before, with why}}.

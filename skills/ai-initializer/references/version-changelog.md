@@ -1,30 +1,38 @@
 # AI Initializer version changelog
 
-Documents structural changes to the scaffold output between versions. Used by the upgrade flow (SKILL.md step 1b) to identify what changed. Version numbers are sequential integers — any structural change bumps the number.
+Documents structural changes to the scaffold output between versions. Used by the upgrade flow (SKILL.md steps 1b/1c) to identify what changed. Version numbers are sequential integers — any structural change bumps the number.
 
-## Version 2 (current)
+## Version 3 (current)
 
-Structural overhaul: monolithic AGENTS.md → thin entry points + `.ai/` directory. Only Claude Code and opencode are supported; all other IDE adapters removed.
+Cursor support and entry-point deduplication for multi-tool context.
+
+- **Cursor (optional)**: `.cursor/rules/project-context.mdc` + `.cursor/skills/` (implement-feature, review-pr, release-check). User-confirmed during init (step 2b). See `references/cursor-adapters.md`.
+- **Entry-point split**: `CLAUDE.md` holds the **canonical** `.ai/` file index; `AGENTS.md` defers to it (avoids duplicating the list when Cursor loads both files).
+- **`.cursor/rules/`**: Cursor-specific notes only — does not repeat the `.ai/` file list (points to `CLAUDE.md`).
+- **Init workflow**: step 2b asks whether to configure Cursor.
+- **Version marker**: `<!-- ai-init-version: 3 -->` at top of AGENTS.md
+
+## Version 2
+
+Structural overhaul: monolithic AGENTS.md → thin entry points + `.ai/` directory. Only Claude Code and opencode are supported; legacy IDE adapters removed.
 
 - **Architecture**: thin AGENTS.md (opencode pointer) + thin CLAUDE.md (Claude Code pointer, real file — no symlink) + `.ai/` directory (6 shared knowledge files) + `opencode.jsonc` (instructions field)
 - **.ai/ files**: project.md, architecture.md, coding-style.md, workflow.md, testing.md, security.md (security.md only created when applicable)
 - **opencode.jsonc**: `instructions` field lists `.ai/` files — guarantees they're loaded into opencode context
 - **CLAUDE.md**: standalone real file (not a symlink), lists `.ai/` files with "read before non-trivial work" instruction
-- **.claude automation**: PreToolUse `block-dangerous.sh` (blocks rm -rf /, force push to main, DROP TABLE, etc.) + PostToolUse `post-edit-check.sh` (formats + lightweight lint/typecheck, replaces format-on-edit.sh) + 3 subagents (code-reviewer, security-auditor, architect) + 3 skills (implement-feature, review-pr, release-check)
-- **settings.json delivery**: written as `settings-example.json` (user renames to `settings.json` to activate, or merges into existing). No longer printed to terminal.
+- **AGENTS.md (v2)**: listed `.ai/` files directly (superseded in v3 — index moved to CLAUDE.md only)
+- **.claude automation**: PreToolUse `block-dangerous.sh` + PostToolUse `post-edit-check.sh` + 3 subagents + 3 skills
+- **settings.json delivery**: written as `settings-example.json` (user renames to activate)
 - **.gitignore block**: `*.local.md`, `.claude/settings.local.json`, `.opencode/`
-- **IDE adapters removed**: Cursor, Windsurf, Copilot, Cline, Gemini, Codex — no longer supported
-- **Version marker**: `<!-- ai-init-version: 2 -->` at top of AGENTS.md (AGENTS.md is now thin, but still the anchor file)
+- **IDE adapters removed**: Cursor, Windsurf, Copilot, Cline, Gemini, Codex — no longer supported (Cursor re-added as optional thin adapter in v3)
+- **Version marker**: `<!-- ai-init-version: 2 -->`
 
 ## Version 1
 
-Initial versioned release. Structural baseline (now superseded by v2):
+Initial versioned release. Structural baseline (now superseded):
 
 - **AGENTS.md sections**: Project, Language, Repository Map, Commands, Critical Safety Rules, Working Rules, Hotspot Ownership, Verification, GitHub Operations, Release (monolithic)
 - **Version marker**: `<!-- ai-init-version: 1 -->` at top of AGENTS.md
-- **Language section**: One-line response-language declaration
 - **Claude adapter**: `CLAUDE.md` → `AGENTS.md` symlink
-- **.claude automation**: PostToolUse format-on-edit hook (delivered manually), code-reviewer subagent
-- **.gitignore block**: `*.local.md`, `.claude/settings.local.json`
+- **.claude automation**: PostToolUse format-on-edit hook, code-reviewer subagent
 - **IDE adapters**: Cursor, Windsurf, Copilot, Cline, Gemini (symlink), Codex (native), opencode (native)
-- **settings.json delivery**: printed to terminal (manual step)

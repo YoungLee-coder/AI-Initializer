@@ -85,9 +85,12 @@ Only if the project has destructive or risky operations (file deletion, money, a
 ## Entry point notes (thin AGENTS.md and CLAUDE.md)
 
 AGENTS.md and CLAUDE.md are thin — they contain only:
-1. The version marker (`<!-- ai-init-version: N -->`)
-2. A list of `.ai/` files and what each covers
-3. Tool-specific notes (Claude-specific notes in CLAUDE.md, opencode-specific notes in AGENTS.md)
-4. A pointer to local overrides (`AGENTS.local.md` / `CLAUDE.local.md`)
+1. The version marker (`<!-- ai-init-version: N -->`) — on AGENTS.md only
+2. **CLAUDE.md** holds the canonical `.ai/` file list and "read before non-trivial work" directive
+3. **AGENTS.md** points to `CLAUDE.md` for the file index (avoids duplicating the list when Cursor loads both files)
+4. Tool-specific notes (Claude-specific notes in CLAUDE.md; opencode.jsonc note in AGENTS.md)
+5. A pointer to local overrides (`AGENTS.local.md` / `CLAUDE.local.md`)
 
 They **never** duplicate content from `.ai/` files. If you're tempted to write the same rule in AGENTS.md and `.ai/security.md`, you're doing it wrong.
+
+**Cursor (optional):** if the user confirmed Cursor in step 2b, `.cursor/rules/project-context.mdc` and `.cursor/skills/` follow the same thin-pointer rules — defer the `.ai/` file index to `CLAUDE.md`, never copy `.ai/` content. See `references/cursor-adapters.md`.

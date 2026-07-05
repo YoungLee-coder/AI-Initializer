@@ -1,0 +1,16 @@
+---
+description: {{PROJECT_NAME}} project context — read .ai/ before non-trivial work
+alwaysApply: true
+---
+
+# {{PROJECT_NAME}} — project context
+
+Project knowledge lives in `.ai/`. **Read the relevant `.ai/` files before non-trivial work** — do not guess commands, conventions, or architecture.
+
+**`.ai/` file index** — listed in `CLAUDE.md` at the repo root (do not duplicate the list here).
+
+Cursor-specific notes:
+- {{CURSOR_SPECIFIC_NOTE: e.g. "Prefer the Edit tool over Write for existing files." or "Use the Task tool with subagent_type explore for broad codebase searches."}}
+- Personal overrides: create `AGENTS.local.md` or `CLAUDE.local.md` at the repo root (gitignored).
+
+Do not duplicate `.ai/` content here — update `.ai/` files when project knowledge changes.

@@ -12,6 +12,7 @@ The answer:
 - **Shared knowledge in `.ai/`.** Six focused files — project background, architecture, coding style, workflow, testing, security — are the real content. Both tools read these.
 - **opencode loads `.ai/` natively.** The `instructions` field in `opencode.jsonc` lists the `.ai/` files, guaranteeing they're loaded into context.
 - **Claude Code reads `.ai/` on instruction.** `CLAUDE.md` explicitly lists the `.ai/` files and says "read these before non-trivial work." Claude Code reliably follows this directive.
+- **Cursor reads thin entries natively.** Root `AGENTS.md` and `CLAUDE.md` are auto-loaded. Unlike opencode, Cursor does not auto-inject `.ai/` files — an optional `.cursor/rules/project-context.mdc` (`alwaysApply: true`) reinforces on-demand reads.
 - **Personal/machine-specific overrides go in `*.local.md`**, which are gitignored and never shared.
 
 The test for whether you've done it right: **there is exactly one `.ai/` file for any given fact.** If updating the build command means touching two files, the architecture is broken.
@@ -28,6 +29,8 @@ The test for whether you've done it right: **there is exactly one `.ai/` file fo
 | Automation hooks | `.claude/settings-example.json` (rename to `settings.json` to activate) + `.claude/hooks/*.sh` | yes (example) / yes (hooks) | PreToolUse block-dangerous + PostToolUse post-edit-check |
 | Specialized reviewers | `.claude/agents/*.md` | yes | Subagents with a narrow audit job (code-reviewer, security-auditor, architect) |
 | Project skills | `.claude/skills/*/SKILL.md` | yes | Repeatable project workflows (implement-feature, review-pr, release-check) |
+| Cursor rules (optional) | `.cursor/rules/project-context.mdc` | yes | Thin `alwaysApply` pointer to `.ai/` — only if user uses Cursor |
+| Cursor skills (optional) | `.cursor/skills/*/SKILL.md` | yes | Cursor-native workflows — only if user uses Cursor |
 | Ignore rules | `.gitignore` block | yes | Track shared config, ignore `*.local.md`, `settings.local.json`, `.opencode/` |
 
 ## What goes in each .ai/ file
@@ -77,7 +80,7 @@ The old architecture used `CLAUDE.md → AGENTS.md` as a symlink. The new archit
 
 ## Why this beats a single CLAUDE.md
 
-- Works for both Claude Code and opencode, with no duplicated content.
+- Works for Claude Code, opencode, and Cursor (with optional `.cursor/` layer), with no duplicated content.
 - `.ai/` files are focused and easy to scan — one topic per file, not a wall of text.
 - The `instructions` field in `opencode.jsonc` is a native, guaranteed mechanism — not a hope that the agent reads a file list.
 - New tools that read `.ai/` (or AGENTS.md) need zero configuration — the knowledge is already there.

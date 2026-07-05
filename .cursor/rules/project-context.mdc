@@ -1,0 +1,23 @@
+---
+description: AI Initializer skill project — read skill docs before editing templates or workflow
+alwaysApply: true
+---
+
+# AI Initializer — project context
+
+This repo distributes the **ai-initializer** agent skill. Before editing templates, workflow, or references:
+
+- `skills/ai-initializer/SKILL.md` — the 6-phase init workflow agents follow
+- `skills/ai-initializer/references/architecture.md` — dual-entry-point + `.ai/` rationale
+- `skills/ai-initializer/references/cursor-adapters.md` — Cursor integration (optional `.cursor/` layer)
+- `skills/ai-initializer/references/ai-structure.md` — what each `.ai/` file contains
+- `skills/ai-initializer/references/version-changelog.md` — scaffold version history
+
+Principles:
+- `.ai/` is the shared knowledge source in **target projects**; skill templates must stay thin pointers.
+- Cursor config is **optional** — ask users during init (SKILL.md step 2b); never generate `.cursor/` without confirmation.
+- One knowledge source per topic — no duplicating content across AGENTS.md, CLAUDE.md, and `.cursor/rules/`.
+
+Cursor-specific:
+- Prefer focused edits to `skills/ai-initializer/` — match existing template and reference style.
+- Bump scaffold version (`{{AI_INIT_VERSION}}` in templates, currently `3`) only when default scaffold output structure changes.

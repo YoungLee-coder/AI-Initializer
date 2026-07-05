@@ -23,9 +23,9 @@ When the user confirms they use Cursor, generate:
   rules/
     project-context.mdc     # alwaysApply: true — thin pointer to .ai/
   skills/
-    implement-feature/SKILL.md
-    review-pr/SKILL.md
-    release-check/SKILL.md
+    {{PROJECT_SLUG}}-implement-feature/SKILL.md
+    {{PROJECT_SLUG}}-review-pr/SKILL.md
+    {{PROJECT_SLUG}}-release-check/SKILL.md
 ```
 
 ### `.cursor/rules/project-context.mdc`
@@ -39,7 +39,7 @@ When the user confirms they use Cursor, generate:
 
 - Source: `templates/cursor/skills/`
 - Same workflows as `.claude/skills/` but adapted for Cursor subagents (bugbot, security-review) instead of `.claude/agents/`
-- `name` must match the directory name
+- `name` must match the directory name — both use the `{{PROJECT_SLUG}}-` prefix (e.g. `my-app-implement-feature`) to avoid colliding with IDE-builtin skills
 - Customize `{{PROJECT_SPECIFIC_INSTRUCTIONS}}` per project
 
 ## Token / duplication notes (Cursor)
@@ -62,7 +62,7 @@ This adds ~100–150 tokens from the short `AGENTS.md` pointer, not a second ful
 
 ## Upgrade / migration notes
 
-- **v1 → v2 upgrade**: do not blindly delete `.cursor/rules/`. If the user wants Cursor, replace with the new thin `project-context.mdc` pointing to `.ai/` instead of monolithic AGENTS.md.
+See `migration-policy.md` and `migrations/` for routing. Legacy installs (v1 or out-of-window) use **full re-scaffold** — preserve `.ai/`, do not blindly delete `.cursor/rules/`; ask about Cursor during step 2b and replace with thin `project-context.mdc` if confirmed.
 - **Existing ai-initializer Cursor rules**: if `project-context.mdc` already points to `.ai/`, refresh only if templates changed.
 - **Conflicts**: move non-ai-initializer `.cursor/` content to `.ai-init-backup/<timestamp>/` before overwriting.
 

@@ -1,5 +1,5 @@
 ---
-name: release-check
+name: {{PROJECT_SLUG}}-release-check
 description: Verify release readiness for {{PROJECT_NAME}} — run checks, confirm version, validate changelog. Use before release / 发布前检查 / release readiness.
 ---
 

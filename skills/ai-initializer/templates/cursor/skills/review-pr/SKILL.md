@@ -1,5 +1,5 @@
 ---
-name: review-pr
+name: {{PROJECT_SLUG}}-review-pr
 description: Review a pull request for {{PROJECT_NAME}} against .ai/ conventions and security rules. Use before merging / when asked to review a PR / 看看PR.
 ---
 

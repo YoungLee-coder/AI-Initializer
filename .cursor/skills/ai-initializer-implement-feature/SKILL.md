@@ -1,5 +1,5 @@
 ---
-name: implement-feature
+name: ai-initializer-implement-feature
 description: Implement a feature in the AI Initializer skill — update templates, references, or workflow following project conventions. Use when asked to add a feature / implement something / build X in this repo.
 ---
 

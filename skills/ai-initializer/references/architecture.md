@@ -28,9 +28,9 @@ The test for whether you've done it right: **there is exactly one `.ai/` file fo
 | Personal overrides | `AGENTS.local.md`, `CLAUDE.local.md` | no (gitignored) | Machine-specific, secrets, scratch |
 | Automation hooks | `.claude/settings-example.json` (rename to `settings.json` to activate) + `.claude/hooks/*.sh` | yes (example) / yes (hooks) | PreToolUse block-dangerous + PostToolUse post-edit-check |
 | Specialized reviewers | `.claude/agents/*.md` | yes | Subagents with a narrow audit job (code-reviewer, security-auditor, architect) |
-| Project skills | `.claude/skills/*/SKILL.md` | yes | Repeatable project workflows (implement-feature, review-pr, release-check) |
+| Project skills | `.claude/skills/{{PROJECT_SLUG}}-*/SKILL.md` | yes | Repeatable project workflows (`-implement-feature`, `-review-pr`, `-release-check`) |
 | Cursor rules (optional) | `.cursor/rules/project-context.mdc` | yes | Thin `alwaysApply` pointer to `.ai/` — only if user uses Cursor |
-| Cursor skills (optional) | `.cursor/skills/*/SKILL.md` | yes | Cursor-native workflows — only if user uses Cursor |
+| Cursor skills (optional) | `.cursor/skills/{{PROJECT_SLUG}}-*/SKILL.md` | yes | Cursor-native workflows — only if user uses Cursor |
 | Ignore rules | `.gitignore` block | yes | Track shared config, ignore `*.local.md`, `settings.local.json`, `.opencode/` |
 
 ## What goes in each .ai/ file

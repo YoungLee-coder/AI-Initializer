@@ -1,8 +1,19 @@
 # AI Initializer version changelog
 
-Documents structural changes to the scaffold output between versions. Used by the upgrade flow (SKILL.md steps 1b/1c) to identify what changed. Version numbers are sequential integers — any structural change bumps the number.
+Documents structural changes to the scaffold output between versions. Used for upgrade detection and human-readable history.
 
-## Version 3 (current)
+**Upgrade routing** (incremental vs full re-scaffold, migration window) lives in `migration-policy.md`. **Per-bump steps** live in `references/migrations/v{N}-to-v{N+1}.md` — not in `SKILL.md`.
+
+## Version 4 (current)
+
+Project skills are prefixed with the project slug to avoid colliding with IDE-builtin skills (e.g. Cursor's `implement-feature`).
+
+- **Skill naming**: `.claude/skills/{{PROJECT_SLUG}}-implement-feature/` (and `-review-pr`, `-release-check`). Same under `.cursor/skills/` when Cursor is configured. `name` frontmatter must match the directory name.
+- **`{{PROJECT_SLUG}}`**: lowercase kebab-case from project name (`package.json` name, repo folder, or `.ai/project.md` title).
+- **Init workflow**: step 2 derives `{{PROJECT_SLUG}}`; steps 5/5b write prefixed skill paths.
+- **Version marker**: `<!-- ai-init-version: 4 -->` at top of AGENTS.md
+
+## Version 3
 
 Cursor support and entry-point deduplication for multi-tool context.
 

@@ -1,5 +1,5 @@
 ---
-name: implement-feature
+name: {{PROJECT_SLUG}}-implement-feature
 description: Implement a new feature in {{PROJECT_NAME}}, following project conventions from .ai/ files. Use when asked to add a feature / implement something / build X.
 ---
 

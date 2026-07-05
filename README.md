@@ -65,14 +65,14 @@ opencode.jsonc                  # opencode config: instructions → .ai/ files (
   agents/code-reviewer.md      # project-tailored review subagent
   agents/security-auditor.md   # security audit subagent (optional)
   agents/architect.md          # architectural review subagent
-  skills/implement-feature/     # feature implementation workflow (starter)
-  skills/review-pr/             # PR review workflow (starter)
-  skills/release-check/         # release readiness workflow (starter)
+  skills/{{PROJECT_SLUG}}-implement-feature/     # feature implementation workflow (starter)
+  skills/{{PROJECT_SLUG}}-review-pr/             # PR review workflow (starter)
+  skills/{{PROJECT_SLUG}}-release-check/         # release readiness workflow (starter)
 .cursor/                        # optional — if you use Cursor
   rules/project-context.mdc     # alwaysApply thin pointer to .ai/
-  skills/implement-feature/     # feature workflow (starter)
-  skills/review-pr/             # PR review workflow (starter)
-  skills/release-check/         # release readiness workflow (starter)
+  skills/{{PROJECT_SLUG}}-implement-feature/     # feature workflow (starter)
+  skills/{{PROJECT_SLUG}}-review-pr/             # PR review workflow (starter)
+  skills/{{PROJECT_SLUG}}-release-check/         # release readiness workflow (starter)
 ```
 
 ## How it works
@@ -84,7 +84,7 @@ opencode.jsonc                  # opencode config: instructions → .ai/ files (
 | **opencode.jsonc** | `instructions` field explicitly loads `.ai/` files into context |
 | **`.ai/` files** | The real knowledge — project, architecture, conventions, commands, tests, security |
 | **`.cursor/rules/`** | Optional: `alwaysApply` rule reinforcing `.ai/` reads (Cursor Agent only) |
-| **`.cursor/skills/`** | Optional: Cursor-native workflows (implement-feature, review-pr, release-check) |
+| **`.cursor/skills/`** | Optional: Cursor-native workflows (`{{PROJECT_SLUG}}-implement-feature`, `-review-pr`, `-release-check`) |
 | **block-dangerous.sh** | PreToolUse hook: blocks catastrophic commands before execution |
 | **post-edit-check.sh** | PostToolUse hook: formats file + runs lightweight checks after edits |
 | **Subagents** | Read-only auditors tailored to this repo's specific recurring mistakes |
@@ -105,6 +105,8 @@ See [`skills/ai-initializer/references/architecture.md`](skills/ai-initializer/r
 skills/ai-initializer/
   SKILL.md                     # the 6-phase workflow the agent follows
   references/                  # architecture, .ai/ guide, cursor adapters, settings merge, version changelog
+    migration-policy.md        # upgrade window; incremental vs full re-scaffold
+    migrations/                # v{N}-to-v{N+1}.md (recent window only) + full-rescaffold.md
   templates/                   # entry points, .ai/ skeletons, opencode.jsonc, .claude + .cursor config
 ```
 

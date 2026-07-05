@@ -28,14 +28,14 @@ opencode.jsonc                  # opencode project config: instructions → .ai/
   agents/code-reviewer.md      # project-tailored review subagent
   agents/security-auditor.md   # security audit subagent (created only if applicable)
   agents/architect.md          # architectural review subagent
-  skills/implement-feature/     # feature implementation workflow (optional)
-  skills/review-pr/             # PR review workflow (optional)
-  skills/release-check/         # release readiness workflow (optional)
+  skills/{{PROJECT_SLUG}}-implement-feature/     # feature implementation workflow (optional)
+  skills/{{PROJECT_SLUG}}-review-pr/             # PR review workflow (optional)
+  skills/{{PROJECT_SLUG}}-release-check/         # release readiness workflow (optional)
 .cursor/                        # optional — only if user uses Cursor (step 2b)
   rules/project-context.mdc     # alwaysApply thin pointer to .ai/
-  skills/implement-feature/       # feature workflow (Cursor-native)
-  skills/review-pr/               # PR review workflow (Cursor-native)
-  skills/release-check/           # release readiness workflow (Cursor-native)
+  skills/{{PROJECT_SLUG}}-implement-feature/       # feature workflow (Cursor-native)
+  skills/{{PROJECT_SLUG}}-review-pr/               # PR review workflow (Cursor-native)
+  skills/{{PROJECT_SLUG}}-release-check/           # release readiness workflow (Cursor-native)
 ```
 
 ## Files in this skill
@@ -59,10 +59,12 @@ opencode.jsonc                  # opencode project config: instructions → .ai/
 - `references/ai-structure.md` — what each `.ai/` file is for and when to skip it.
 - `references/settings-merge-guide.md` — how to merge the hook entries into an existing `.claude/settings.json`.
 - `references/version-changelog.md` — what each scaffold version introduced, for upgrade detection.
+- `references/migration-policy.md` — migration window, incremental vs full re-scaffold routing.
+- `references/migrations/` — per-bump upgrade steps (`v{N}-to-v{N+1}.md`) and `full-rescaffold.md` for legacy installs.
 
 Resolve template paths relative to **this SKILL.md's own directory** (the skill is installed at `.claude/skills/ai-initializer/`). Read a template, fill it, then write the result to the target path in the project root.
 
-**Current scaffold version: `3`** — used as `{{AI_INIT_VERSION}}` in the templates. Bump this integer when the scaffold's structural output changes (new sections, changed entry format, changed hook config). See `references/version-changelog.md` for what each version introduced.
+**Current scaffold version: `4`** — used as `{{AI_INIT_VERSION}}` in the templates. Bump this integer when the scaffold's structural output changes (new sections, changed entry format, changed hook config). See `references/version-changelog.md` for what each version introduced. See `references/migration-policy.md` for upgrade routing (do **not** add a new `SKILL.md` subsection per version).
 
 ---
 
@@ -75,40 +77,24 @@ Work through these phases in order. Keep the user in the loop at step 2b (tool c
 1. Confirm you are at the **project root** (a `.git` exists, or ask). All paths below are relative to it.
 2. Detect existing AI config that you might overwrite: `AGENTS.md`, `CLAUDE.md`, `.ai/`, `.claude/`, `.cursor/`, `opencode.jsonc`.
 3. If `AGENTS.md` exists, check its first 5 lines for `<!-- ai-init-version: N -->`:
-   - **No version marker** → unversioned install or hand-written file. Offer to merge into it or back up and replace.
-   - **Version = current version (3)** → already at the latest scaffold. Tell the user: "Your AI config is already at version 3. Re-running will only refresh project-specific content if the codebase has changed. Continue?" Proceed only if confirmed.
-   - **Version = 2** → v2 → v3 upgrade scenario. Proceed to upgrade flow 1c below.
-   - **Version = 1** → v1 upgrade scenario. Proceed to upgrade flow 1b below (then 1c).
-   - **Version < 1** → shouldn't exist, treat as unversioned.
+   - **No version marker** → unversioned or hand-written. If monolithic (knowledge inline) or legacy layout → **full re-scaffold** (step 1a). Otherwise offer merge or full re-scaffold.
+   - **Version = current (4)** → already at latest. Tell the user: "Your AI config is already at version 4. Re-running will only refresh project-specific content if the codebase has changed. Continue?" Proceed only if confirmed.
+   - **Version < current** → proceed to step **1a** (upgrade).
+   - **Version > current** → newer than this skill supports; warn the user and stop, or offer manual merge.
 4. If any other conflicting config exists (and it is NOT a versioned ai-initializer install), **do not silently overwrite**. Move conflicting files to `.ai-init-backup/<timestamp>/` first and tell the user what was moved.
 
-### 1b. Upgrade flow (v1 → v2)
+### 1a. Upgrade (version < current)
 
-When `ai-init-version` is 1 (monolithic AGENTS.md), the upgrade to v2 involves a structural change: splitting the single AGENTS.md into thin entry + `.ai/` directory. The upgrade flow:
+Read `references/migration-policy.md` first. Constants there: **current = 4**, **migration window = 2** (minimum incremental version = **2**).
 
-1. **Present the changes to the user**: "Your AGENTS.md is version 1. Version 2+ changes the architecture: the monolithic AGENTS.md becomes a thin pointer, and its content is split into 6 focused `.ai/` files. CLAUDE.md changes from a symlink to a standalone thin file. Legacy IDE adapters (Windsurf/Copilot/Cline/Gemini/Codex) are removed. `.claude/` gets new hooks and more subagents. opencode.jsonc is added. Would you like to upgrade?"
-2. **Upgrade strategy**:
-   - **Parse existing AGENTS.md** → extract each section's content (Project, Language, Repository Map, Commands, etc.)
-   - **Split into .ai/ files** → map each section to its corresponding `.ai/` file (see `references/ai-structure.md` for the mapping). Preserve all project-specific content.
-   - **Create thin AGENTS.md and CLAUDE.md** → replace the old monolithic AGENTS.md with the thin template; replace the CLAUDE.md symlink with a real thin file. If the symlink exists, remove it first.
-   - **Create opencode.jsonc** → new file with `instructions` field pointing to `.ai/` files.
-   - **Delete legacy IDE adapter files** → remove `.cursor/rules/`, `.windsurf/rules/`, `.github/copilot-instructions.md`, `.clinerules`, `GEMINI.md` if they exist. Tell the user what was removed.
-   - **Update .claude/hooks/** → replace `format-on-edit.sh` with `post-edit-check.sh` + `block-dangerous.sh`.
-   - **Add new agents** → create `security-auditor.md` and `architect.md` alongside the existing `code-reviewer.md`.
-   - **Add skills** → create `implement-feature/`, `review-pr/`, `release-check/` directories.
-3. **Continue to upgrade flow 1c** (v3) — do not stop at version 2.
-4. **Never lose existing project-specific content.** The upgrade only changes the structural format, not the knowledge itself.
+| Detected version | Path |
+|---|---|
+| **≥ 2 and < 4** | **Incremental** — for each `N` from detected version to 3, read and execute `references/migrations/v{N}-to-v{N+1}.md` in order. Summarize all pending bumps; confirm with the user once. |
+| **< 2**, unversioned monolithic, or out-of-window | **Full re-scaffold** — follow `references/migrations/full-rescaffold.md` (preserve `.ai/` or parse old `AGENTS.md`, backup, then continue from step 2). |
 
-### 1c. Upgrade flow (v2 → v3)
+After upgrade completes, continue at step 2 if a full re-scaffold was started, or at step 6 if only incremental structural changes were applied and `.ai/` was untouched.
 
-When `ai-init-version` is 2, or after completing 1b from version 1:
-
-1. **Present the changes to the user**: "Version 3 adds optional Cursor support and deduplicates entry points: `CLAUDE.md` becomes the canonical `.ai/` file index; `AGENTS.md` defers to it (saves tokens when Cursor loads both). Optional `.cursor/rules/` + `.cursor/skills/` if you use Cursor. Would you like to upgrade?"
-2. **Upgrade strategy**:
-   - **Refresh AGENTS.md** → replace with v3 template (opencode pointer, file index deferred to `CLAUDE.md`). Ensure `CLAUDE.md` still holds the full `.ai/` file list.
-   - **Ask about Cursor** (step 2b) → if yes, generate `.cursor/` per step 5b; if no, skip.
-   - **Remove stale `.cursor/rules/`** from old v1 installs if present and user declined Cursor.
-3. **Update the version marker** in AGENTS.md to `3`.
+**Skill authors:** new version bumps add one file under `references/migrations/` and prune files older than the window — never add step 1b/1c/… to this file.
 
 ### 2. Analyze the codebase (auto)
 
@@ -123,6 +109,7 @@ Gather the facts that fill `.ai/` files. Prefer reading config files over guessi
 - **Working rules / coding conventions** (optional): naming, helpers to use instead of raw primitives, gotchas that have bitten before.
 - **Release / GitHub flow** (optional): tag conventions, release workflow, changelog format.
 - **Response language**: Ask the user what language AI agents should use when responding. Default is English. Record it for `.ai/project.md`.
+- **Project slug** (`{{PROJECT_SLUG}}`): derive from the project name for skill directory and `name` frontmatter prefixes. Use `package.json` `name`, repo folder name, or the title in `.ai/project.md` — lowercase, spaces/underscores → hyphens, strip non-alphanumeric except hyphens, collapse repeated hyphens. Examples: `AI Initializer` → `ai-initializer`, `My Cool App` → `my-cool-app`. Skills become `{{PROJECT_SLUG}}-implement-feature`, `{{PROJECT_SLUG}}-review-pr`, `{{PROJECT_SLUG}}-release-check`.
 
 ### 2b. Choose AI tools (ask user)
 
@@ -138,7 +125,7 @@ After analyzing the codebase, **ask which AI tools the team uses**. Do not assum
 
 > Do you also use **Cursor**? Cursor already reads `AGENTS.md` and `CLAUDE.md` at the repo root. I can add an optional `.cursor/` layer:
 > - `.cursor/rules/project-context.mdc` — `alwaysApply` rule that points to `.ai/` files
-> - `.cursor/skills/` — implement-feature, review-pr, release-check workflows
+> - `.cursor/skills/` — `{{PROJECT_SLUG}}-implement-feature`, `{{PROJECT_SLUG}}-review-pr`, `{{PROJECT_SLUG}}-release-check` workflows
 >
 > Add Cursor configuration? (yes / no)
 
@@ -180,11 +167,11 @@ Make it concrete and project-specific — generic filler is worse than nothing. 
 4. Fill `templates/claude/agents/code-reviewer.md` for the project's language/stack → `.claude/agents/code-reviewer.md`.
 5. Fill `templates/claude/agents/security-auditor.md` → `.claude/agents/security-auditor.md` **only if** `.ai/security.md` was created (i.e. the project has safety-critical surfaces). If no security rules, skip this agent.
 6. Fill `templates/claude/agents/architect.md` → `.claude/agents/architect.md`.
-7. Copy skill templates to `.claude/skills/`:
-   - `templates/claude/skills/implement-feature/SKILL.md` → `.claude/skills/implement-feature/SKILL.md`
-   - `templates/claude/skills/review-pr/SKILL.md` → `.claude/skills/review-pr/SKILL.md`
-   - `templates/claude/skills/release-check/SKILL.md` → `.claude/skills/release-check/SKILL.md`
-   - Tell the user these are starter skills — they can customize or remove them as needed.
+7. Copy skill templates to `.claude/skills/` — **directory name must match the `name` frontmatter** (prefixed with `{{PROJECT_SLUG}}`):
+   - `templates/claude/skills/implement-feature/SKILL.md` → `.claude/skills/{{PROJECT_SLUG}}-implement-feature/SKILL.md`
+   - `templates/claude/skills/review-pr/SKILL.md` → `.claude/skills/{{PROJECT_SLUG}}-review-pr/SKILL.md`
+   - `templates/claude/skills/release-check/SKILL.md` → `.claude/skills/{{PROJECT_SLUG}}-release-check/SKILL.md`
+   - Fill `{{PROJECT_SLUG}}` and `{{PROJECT_NAME}}` in each file. Tell the user these are starter skills — they can customize or remove them as needed.
 
 ### 5b. Cursor adapters (optional — only if user confirmed in step 2b)
 
@@ -193,12 +180,12 @@ Skip entirely if the user said no to Cursor.
 1. Fill `templates/cursor/rules/project-context.mdc.template` → `.cursor/rules/project-context.mdc`.
    - Do **not** duplicate the `.ai/` file list — `CLAUDE.md` is already auto-loaded and holds the canonical index.
    - Add a concrete `{{CURSOR_SPECIFIC_NOTE}}` for this project (e.g. preferred edit tool, subagent usage).
-2. Copy skill templates to `.cursor/skills/`:
-   - `templates/cursor/skills/implement-feature/SKILL.md` → `.cursor/skills/implement-feature/SKILL.md`
-   - `templates/cursor/skills/review-pr/SKILL.md` → `.cursor/skills/review-pr/SKILL.md`
-   - `templates/cursor/skills/release-check/SKILL.md` → `.cursor/skills/release-check/SKILL.md`
-   - Fill `{{PROJECT_SPECIFIC_INSTRUCTIONS}}` per project where applicable.
-3. Tell the user: `.cursor/rules/project-context.mdc` applies to Agent (Chat) only — not Tab or Inline Edit. Skills are discovered at startup; invoke with `/implement-feature` etc. or let the agent match by description.
+2. Copy skill templates to `.cursor/skills/` — **directory name must match the `name` frontmatter**:
+   - `templates/cursor/skills/implement-feature/SKILL.md` → `.cursor/skills/{{PROJECT_SLUG}}-implement-feature/SKILL.md`
+   - `templates/cursor/skills/review-pr/SKILL.md` → `.cursor/skills/{{PROJECT_SLUG}}-review-pr/SKILL.md`
+   - `templates/cursor/skills/release-check/SKILL.md` → `.cursor/skills/{{PROJECT_SLUG}}-release-check/SKILL.md`
+   - Fill `{{PROJECT_SLUG}}`, `{{PROJECT_NAME}}`, and `{{PROJECT_SPECIFIC_INSTRUCTIONS}}` per project where applicable.
+3. Tell the user: `.cursor/rules/project-context.mdc` applies to Agent (Chat) only — not Tab or Inline Edit. Skills are discovered at startup; invoke with `/{{PROJECT_SLUG}}-implement-feature` etc. or let the agent match by description.
 
 ### 6. Verify & summarize
 

@@ -12,6 +12,8 @@ This repo distributes the **ai-initializer** agent skill. Before editing templat
 - `skills/ai-initializer/references/cursor-adapters.md` — Cursor integration (optional `.cursor/` layer)
 - `skills/ai-initializer/references/ai-structure.md` — what each `.ai/` file contains
 - `skills/ai-initializer/references/version-changelog.md` — scaffold version history
+- `skills/ai-initializer/references/migration-policy.md` — upgrade window; incremental vs full re-scaffold
+- `skills/ai-initializer/references/migrations/` — per-version migration steps (pruned to recent window)
 
 Principles:
 - `.ai/` is the shared knowledge source in **target projects**; skill templates must stay thin pointers.
@@ -20,4 +22,5 @@ Principles:
 
 Cursor-specific:
 - Prefer focused edits to `skills/ai-initializer/` — match existing template and reference style.
-- Bump scaffold version (`{{AI_INIT_VERSION}}` in templates, currently `3`) only when default scaffold output structure changes.
+- Bump scaffold version (`{{AI_INIT_VERSION}}` in templates, currently `4`) only when default scaffold output structure changes.
+- New version bumps: add `references/migrations/v{N}-to-v{N+1}.md`, update `migration-policy.md` constants, prune migrations outside the window — do not add upgrade subsections to `SKILL.md`.

@@ -28,9 +28,8 @@ The test for whether you've done it right: **there is exactly one `.ai/` file fo
 | Personal overrides | `AGENTS.local.md`, `CLAUDE.local.md` | no (gitignored) | Machine-specific, secrets, scratch |
 | Automation hooks | `.claude/settings-example.json` (rename to `settings.json` to activate) + `.claude/hooks/*.sh` | yes (example) / yes (hooks) | PreToolUse block-dangerous + PostToolUse post-edit-check |
 | Specialized reviewers | `.claude/agents/*.md` | yes | Subagents with a narrow audit job (code-reviewer, security-auditor, architect) |
-| Project skills | `.claude/skills/{{PROJECT_SLUG}}-*/SKILL.md` | yes | Repeatable project workflows (`-implement-feature`, `-review-pr`, `-release-check`) |
+| Project skills | `.claude/skills/{{PROJECT_SLUG}}-*/SKILL.md` | yes | Repeatable workflows (`-implement-feature`, `-review-pr`, `-release-check`, `-remember`) |
 | Cursor rules (optional) | `.cursor/rules/project-context.mdc` | yes | Thin `alwaysApply` pointer to `.ai/` — only if user uses Cursor |
-| Cursor skills (optional) | `.cursor/skills/{{PROJECT_SLUG}}-*/SKILL.md` | yes | Cursor-native workflows — only if user uses Cursor |
 | Ignore rules | `.gitignore` block | yes | Track shared config, ignore `*.local.md`, `settings.local.json`, `.opencode/` |
 
 ## What goes in each .ai/ file
@@ -68,6 +67,16 @@ Specialized subagents encode bugs the project has *actually shipped before* — 
 - **architect** — catches architectural regressions (layer violations, coupling, separation of concerns). Reviews against `.ai/architecture.md`.
 
 A good project subagent is not "review my code" in general; it's a checklist of this repo's specific, expensive, recurring mistakes.
+
+## Persistent memory
+
+Facts agents should retain across sessions live in `.ai/` — not in entry points or duplicate Cursor rules.
+
+- **`{{PROJECT_SLUG}}-remember` skill** — user invokes to add or update a convention, command, or gotcha. Routes to the correct `.ai/` file.
+- **Proactive proposals** — during work, agents ask "Should I add this to `.ai/`?" when they notice a stable missing fact. Always confirm before writing.
+- **Personal prefs** — `*.local.md` (gitignored), not `.ai/`.
+
+See `memory-guide.md` for routing and scaffold touchpoints.
 
 ## Why two thin entry files beat a symlink
 

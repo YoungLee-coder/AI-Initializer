@@ -4,7 +4,25 @@ Documents structural changes to the scaffold output between versions. Used for u
 
 **Upgrade routing** (incremental vs full re-scaffold, migration window) lives in `migration-policy.md`. **Per-bump steps** live in `references/migrations/v{N}-to-v{N+1}.md` — not in `SKILL.md`.
 
-## Version 4 (current)
+## Version 6 (current)
+
+Persistent memory: `{{PROJECT_SLUG}}-remember` skill + proactive proposals to save stable facts into `.ai/`.
+
+- **Remember skill**: `.claude/skills/{{PROJECT_SLUG}}-remember/SKILL.md` — user-invoked (`/remember`) and proactive capture workflow.
+- **Entry points**: `CLAUDE.md` and `.cursor/rules/project-context.mdc` instruct agents to propose saving missing conventions (confirm before write).
+- **`.ai/project.md`**: Persistent memory section points to the remember skill.
+- **Reference**: `references/memory-guide.md` (skill authors).
+- **Version marker**: `<!-- ai-init-version: 6 -->` at top of AGENTS.md
+
+## Version 5
+
+Cursor adapter is rules-only — no `.cursor/skills/` scaffold.
+
+- **Cursor (optional)**: `.cursor/rules/project-context.mdc` only. Workflows live in `.claude/skills/`; Cursor discovers them at startup (cross-tool compatibility).
+- **Init workflow**: step 5b writes only `project-context.mdc`.
+- **Version marker**: `<!-- ai-init-version: 5 -->` at top of AGENTS.md
+
+## Version 4
 
 Project skills are prefixed with the project slug to avoid colliding with IDE-builtin skills (e.g. Cursor's `implement-feature`).
 

@@ -12,5 +12,6 @@ Implement a new feature following the conventions defined in `.ai/`:
 3. **Implement**: write the code following `.ai/coding-style.md` conventions. Use the helpers and patterns documented there, not raw alternatives.
 4. **Verify**: run the commands from `.ai/workflow.md` Verification section for the change type you made. If there are tests in `.ai/testing.md` for the area you touched, run those too.
 5. **Review**: if the change is non-trivial, invoke the code-reviewer and/or architect subagent before considering it done.
+6. **Memory**: if you discovered a stable convention or gotcha missing from `.ai/`, propose saving it (confirm before writing — see `/{{PROJECT_SLUG}}-remember`).
 
 {{PROJECT_SPECIFIC_INSTRUCTIONS: e.g. "Always create a new module under src/features/, not in src/core." or "New API endpoints must have a corresponding test in tests/api/."}}

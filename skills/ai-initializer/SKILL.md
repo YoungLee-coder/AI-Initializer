@@ -31,11 +31,9 @@ opencode.jsonc                  # opencode project config: instructions → .ai/
   skills/{{PROJECT_SLUG}}-implement-feature/     # feature implementation workflow (optional)
   skills/{{PROJECT_SLUG}}-review-pr/             # PR review workflow (optional)
   skills/{{PROJECT_SLUG}}-release-check/         # release readiness workflow (optional)
+  skills/{{PROJECT_SLUG}}-remember/              # add persistent memory to .ai/
 .cursor/                        # optional — only if user uses Cursor (step 2b)
   rules/project-context.mdc     # alwaysApply thin pointer to .ai/
-  skills/{{PROJECT_SLUG}}-implement-feature/       # feature workflow (Cursor-native)
-  skills/{{PROJECT_SLUG}}-review-pr/               # PR review workflow (Cursor-native)
-  skills/{{PROJECT_SLUG}}-release-check/           # release readiness workflow (Cursor-native)
 ```
 
 ## Files in this skill
@@ -51,20 +49,20 @@ opencode.jsonc                  # opencode project config: instructions → .ai/
 - `templates/claude/agents/code-reviewer.md` — project-tailored review subagent.
 - `templates/claude/agents/security-auditor.md` — security audit subagent.
 - `templates/claude/agents/architect.md` — architectural review subagent.
-- `templates/claude/skills/` — implement-feature, review-pr, release-check skill skeletons.
+- `templates/claude/skills/` — implement-feature, review-pr, release-check, remember skill skeletons.
 - `templates/cursor/rules/project-context.mdc.template` — thin Cursor rule pointing to `.ai/`.
-- `templates/cursor/skills/` — implement-feature, review-pr, release-check skill skeletons (Cursor-native).
 - `references/architecture.md` — the architecture rationale and why it's shaped this way.
 - `references/cursor-adapters.md` — Cursor integration: what loads natively, optional `.cursor/` layer, migration.
 - `references/ai-structure.md` — what each `.ai/` file is for and when to skip it.
 - `references/settings-merge-guide.md` — how to merge the hook entries into an existing `.claude/settings.json`.
 - `references/version-changelog.md` — what each scaffold version introduced, for upgrade detection.
 - `references/migration-policy.md` — migration window, incremental vs full re-scaffold routing.
+- `references/memory-guide.md` — persistent memory routing, proactive proposals, scaffold touchpoints.
 - `references/migrations/` — per-bump upgrade steps (`v{N}-to-v{N+1}.md`) and `full-rescaffold.md` for legacy installs.
 
 Resolve template paths relative to **this SKILL.md's own directory** (the skill is installed at `.claude/skills/ai-initializer/`). Read a template, fill it, then write the result to the target path in the project root.
 
-**Current scaffold version: `4`** — used as `{{AI_INIT_VERSION}}` in the templates. Bump this integer when the scaffold's structural output changes (new sections, changed entry format, changed hook config). See `references/version-changelog.md` for what each version introduced. See `references/migration-policy.md` for upgrade routing (do **not** add a new `SKILL.md` subsection per version).
+**Current scaffold version: `6`** — used as `{{AI_INIT_VERSION}}` in the templates. Bump this integer when the scaffold's structural output changes. See `references/version-changelog.md` and `references/migration-policy.md`.
 
 ---
 
@@ -78,19 +76,19 @@ Work through these phases in order. Keep the user in the loop at step 2b (tool c
 2. Detect existing AI config that you might overwrite: `AGENTS.md`, `CLAUDE.md`, `.ai/`, `.claude/`, `.cursor/`, `opencode.jsonc`.
 3. If `AGENTS.md` exists, check its first 5 lines for `<!-- ai-init-version: N -->`:
    - **No version marker** → unversioned or hand-written. If monolithic (knowledge inline) or legacy layout → **full re-scaffold** (step 1a). Otherwise offer merge or full re-scaffold.
-   - **Version = current (4)** → already at latest. Tell the user: "Your AI config is already at version 4. Re-running will only refresh project-specific content if the codebase has changed. Continue?" Proceed only if confirmed.
+   - **Version = current (6)** → already at latest. Tell the user: "Your AI config is already at version 6. Re-running will only refresh project-specific content if the codebase has changed. Continue?" Proceed only if confirmed.
    - **Version < current** → proceed to step **1a** (upgrade).
    - **Version > current** → newer than this skill supports; warn the user and stop, or offer manual merge.
 4. If any other conflicting config exists (and it is NOT a versioned ai-initializer install), **do not silently overwrite**. Move conflicting files to `.ai-init-backup/<timestamp>/` first and tell the user what was moved.
 
 ### 1a. Upgrade (version < current)
 
-Read `references/migration-policy.md` first. Constants there: **current = 4**, **migration window = 2** (minimum incremental version = **2**).
+Read `references/migration-policy.md` first. Constants there: **current = 6**, **migration window = 2** (minimum incremental version = **4**).
 
 | Detected version | Path |
 |---|---|
-| **≥ 2 and < 4** | **Incremental** — for each `N` from detected version to 3, read and execute `references/migrations/v{N}-to-v{N+1}.md` in order. Summarize all pending bumps; confirm with the user once. |
-| **< 2**, unversioned monolithic, or out-of-window | **Full re-scaffold** — follow `references/migrations/full-rescaffold.md` (preserve `.ai/` or parse old `AGENTS.md`, backup, then continue from step 2). |
+| **≥ 4 and < 6** | **Incremental** — for each `N` from detected version to 5, read and execute `references/migrations/v{N}-to-v{N+1}.md` in order. Summarize all pending bumps; confirm with the user once. |
+| **< 4**, unversioned monolithic, or out-of-window | **Full re-scaffold** — follow `references/migrations/full-rescaffold.md` (preserve `.ai/` or parse old `AGENTS.md`, backup, then continue from step 2). |
 
 After upgrade completes, continue at step 2 if a full re-scaffold was started, or at step 6 if only incremental structural changes were applied and `.ai/` was untouched.
 
@@ -109,7 +107,7 @@ Gather the facts that fill `.ai/` files. Prefer reading config files over guessi
 - **Working rules / coding conventions** (optional): naming, helpers to use instead of raw primitives, gotchas that have bitten before.
 - **Release / GitHub flow** (optional): tag conventions, release workflow, changelog format.
 - **Response language**: Ask the user what language AI agents should use when responding. Default is English. Record it for `.ai/project.md`.
-- **Project slug** (`{{PROJECT_SLUG}}`): derive from the project name for skill directory and `name` frontmatter prefixes. Use `package.json` `name`, repo folder name, or the title in `.ai/project.md` — lowercase, spaces/underscores → hyphens, strip non-alphanumeric except hyphens, collapse repeated hyphens. Examples: `AI Initializer` → `ai-initializer`, `My Cool App` → `my-cool-app`. Skills become `{{PROJECT_SLUG}}-implement-feature`, `{{PROJECT_SLUG}}-review-pr`, `{{PROJECT_SLUG}}-release-check`.
+- **Project slug** (`{{PROJECT_SLUG}}`): derive from the project name for skill directory and `name` frontmatter prefixes. Use `package.json` `name`, repo folder name, or the title in `.ai/project.md` — lowercase, spaces/underscores → hyphens, strip non-alphanumeric except hyphens, collapse repeated hyphens. Examples: `AI Initializer` → `ai-initializer`, `My Cool App` → `my-cool-app`. Skills become `{{PROJECT_SLUG}}-implement-feature`, `{{PROJECT_SLUG}}-review-pr`, `{{PROJECT_SLUG}}-release-check`, `{{PROJECT_SLUG}}-remember`.
 
 ### 2b. Choose AI tools (ask user)
 
@@ -119,13 +117,11 @@ After analyzing the codebase, **ask which AI tools the team uses**. Do not assum
 |---|---|---|
 | **opencode** | Yes — `AGENTS.md` + `opencode.jsonc` | Core entry point |
 | **Claude Code** | Yes — `CLAUDE.md` + `.claude/` | Hooks, subagents, skills |
-| **Cursor** | **Ask** — optional `.cursor/` layer | Cursor auto-loads root `AGENTS.md` and `CLAUDE.md`; optional `.cursor/rules/` + `.cursor/skills/` reinforce `.ai/` loading |
+| **Cursor** | **Ask** — optional `.cursor/rules/` | Cursor auto-loads root `AGENTS.md` and `CLAUDE.md`; optional `.cursor/rules/project-context.mdc` reinforces `.ai/` loading. Cursor also discovers `.claude/skills/` at startup. |
 
 **Cursor question** (required during init):
 
-> Do you also use **Cursor**? Cursor already reads `AGENTS.md` and `CLAUDE.md` at the repo root. I can add an optional `.cursor/` layer:
-> - `.cursor/rules/project-context.mdc` — `alwaysApply` rule that points to `.ai/` files
-> - `.cursor/skills/` — `{{PROJECT_SLUG}}-implement-feature`, `{{PROJECT_SLUG}}-review-pr`, `{{PROJECT_SLUG}}-release-check` workflows
+> Do you also use **Cursor**? Cursor already reads `AGENTS.md` and `CLAUDE.md` at the repo root. I can add an optional `.cursor/rules/project-context.mdc` — an `alwaysApply` rule that points to `.ai/` files (workflows stay in `.claude/skills/`, which Cursor discovers automatically).
 >
 > Add Cursor configuration? (yes / no)
 
@@ -171,7 +167,8 @@ Make it concrete and project-specific — generic filler is worse than nothing. 
    - `templates/claude/skills/implement-feature/SKILL.md` → `.claude/skills/{{PROJECT_SLUG}}-implement-feature/SKILL.md`
    - `templates/claude/skills/review-pr/SKILL.md` → `.claude/skills/{{PROJECT_SLUG}}-review-pr/SKILL.md`
    - `templates/claude/skills/release-check/SKILL.md` → `.claude/skills/{{PROJECT_SLUG}}-release-check/SKILL.md`
-   - Fill `{{PROJECT_SLUG}}` and `{{PROJECT_NAME}}` in each file. Tell the user these are starter skills — they can customize or remove them as needed.
+   - `templates/claude/skills/remember/SKILL.md` → `.claude/skills/{{PROJECT_SLUG}}-remember/SKILL.md`
+   - Fill `{{PROJECT_SLUG}}` and `{{PROJECT_NAME}}` in each file. Tell the user these are starter skills — they can customize or remove them as needed. Explain that `/{{PROJECT_SLUG}}-remember` adds facts to `.ai/` and that agents will proactively ask to save stable conventions after init.
 
 ### 5b. Cursor adapters (optional — only if user confirmed in step 2b)
 
@@ -180,23 +177,19 @@ Skip entirely if the user said no to Cursor.
 1. Fill `templates/cursor/rules/project-context.mdc.template` → `.cursor/rules/project-context.mdc`.
    - Do **not** duplicate the `.ai/` file list — `CLAUDE.md` is already auto-loaded and holds the canonical index.
    - Add a concrete `{{CURSOR_SPECIFIC_NOTE}}` for this project (e.g. preferred edit tool, subagent usage).
-2. Copy skill templates to `.cursor/skills/` — **directory name must match the `name` frontmatter**:
-   - `templates/cursor/skills/implement-feature/SKILL.md` → `.cursor/skills/{{PROJECT_SLUG}}-implement-feature/SKILL.md`
-   - `templates/cursor/skills/review-pr/SKILL.md` → `.cursor/skills/{{PROJECT_SLUG}}-review-pr/SKILL.md`
-   - `templates/cursor/skills/release-check/SKILL.md` → `.cursor/skills/{{PROJECT_SLUG}}-release-check/SKILL.md`
-   - Fill `{{PROJECT_SLUG}}`, `{{PROJECT_NAME}}`, and `{{PROJECT_SPECIFIC_INSTRUCTIONS}}` per project where applicable.
-3. Tell the user: `.cursor/rules/project-context.mdc` applies to Agent (Chat) only — not Tab or Inline Edit. Skills are discovered at startup; invoke with `/{{PROJECT_SLUG}}-implement-feature` etc. or let the agent match by description.
+2. Tell the user: `.cursor/rules/project-context.mdc` applies to Agent (Chat) only — not Tab or Inline Edit. Project workflows live in `.claude/skills/`; Cursor discovers them at startup alongside Claude Code.
 
 ### 6. Verify & summarize
 
 1. Check that `AGENTS.md`, `CLAUDE.md`, `opencode.jsonc`, and all `.ai/` files exist and contain the right content.
 2. Confirm `CLAUDE.md` is a **real file** (not a symlink): `test -f CLAUDE.md && ! test -L CLAUDE.md`.
 3. Confirm the `.gitignore` block is present and not duplicated.
-4. Confirm `.claude/hooks/block-dangerous.sh` and `.claude/hooks/post-edit-check.sh` are executable.
-5. If Cursor was configured: confirm `.cursor/rules/project-context.mdc` exists with `alwaysApply: true` and does **not** duplicate the `.ai/` file list (index lives in `CLAUDE.md`).
-6. Remind the user to rename `.claude/settings-example.json` → `.claude/settings.json` (or merge into existing settings.json) — the hooks won't fire until this is done.
-7. Print a tree of everything created/changed and the backup location (if any).
-8. Next steps: review `.ai/` files, put personal overrides in `AGENTS.local.md` / `CLAUDE.local.md`, apply the settings.json hooks if not done yet, and commit (shared config is tracked; `*.local.md`, `settings.local.json`, and `.opencode/` are not).
+4. Confirm `.claude/skills/{{PROJECT_SLUG}}-remember/SKILL.md` exists.
+5. Confirm `.claude/hooks/block-dangerous.sh` and `.claude/hooks/post-edit-check.sh` are executable.
+6. If Cursor was configured: confirm `.cursor/rules/project-context.mdc` exists with `alwaysApply: true` and does **not** duplicate the `.ai/` file list (index lives in `CLAUDE.md`).
+7. Remind the user to rename `.claude/settings-example.json` → `.claude/settings.json` (or merge into existing settings.json) — the hooks won't fire until this is done.
+8. Print a tree of everything created/changed and the backup location (if any).
+9. Next steps: review `.ai/` files, use `/{{PROJECT_SLUG}}-remember` to add conventions over time, put personal overrides in `AGENTS.local.md` / `CLAUDE.local.md`, apply the settings.json hooks if not done yet, and commit (shared config is tracked; `*.local.md`, `settings.local.json`, and `.opencode/` are not).
 
 ---
 
@@ -207,4 +200,5 @@ Skip entirely if the user said no to Cursor.
 - **Never silently overwrite.** Back up existing config to `.ai-init-backup/` and report it.
 - **Concrete over generic.** A repo map with real dir names and the actual test command beats a polished template full of placeholders. If you can't determine something, ask or leave a clearly-marked `TODO:` rather than inventing it.
 - **Confirm before writing.** Tool choice (step 2b) → .ai/ drafts (step 3) → user review → write.
+- **Memory goes in `.ai/`.** Propose saving stable conventions; never write project memory to entry points or `.cursor/rules/` without confirmation. Use `{{PROJECT_SLUG}}-remember` or route per `references/memory-guide.md`.
 - **Cursor is optional.** Never generate `.cursor/` without explicit user confirmation. Cursor reads `AGENTS.md` + `CLAUDE.md` without it.

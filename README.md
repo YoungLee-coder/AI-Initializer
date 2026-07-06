@@ -35,11 +35,11 @@ In the project you want to configure, ask your agent:
 The skill then:
 
 1. **Analyzes the codebase** — language, build/test/lint/format commands, directory layout, test framework, installed formatters, safety surfaces, response language.
-2. **Asks which AI tools you use** — including whether to add optional **Cursor** configuration (`.cursor/rules/` + `.cursor/skills/`).
+2. **Asks which AI tools you use** — including whether to add optional **Cursor** configuration (`.cursor/rules/`).
 3. **Drafts `.ai/` content** — 6 focused files (project, architecture, coding-style, workflow, testing, security) — and **shows them to you to confirm/edit**.
 4. **Writes entry points** — thin `AGENTS.md` + `CLAUDE.md` (both point to `.ai/`) + `opencode.jsonc` (with `instructions` field) + `.gitignore` block.
-5. **Adds `.claude/` automation** — block-dangerous hook, post-edit-check hook, 3 subagents, 3 starter skills, `settings-example.json` (rename to `settings.json` to activate).
-6. **Adds `.cursor/` adapters** (if you use Cursor) — `project-context.mdc` rule + 3 starter skills.
+5. **Adds `.claude/` automation** — block-dangerous hook, post-edit-check hook, 3 subagents, 4 starter skills (including `remember`), `settings-example.json` (rename to `settings.json` to activate).
+6. **Adds `.cursor/` adapters** (if you use Cursor) — `project-context.mdc` rule only.
 7. **Verifies & summarizes** what it created.
 
 Existing AI config is **backed up to `.ai-init-backup/`**, never silently overwritten.
@@ -68,11 +68,9 @@ opencode.jsonc                  # opencode config: instructions → .ai/ files (
   skills/{{PROJECT_SLUG}}-implement-feature/     # feature implementation workflow (starter)
   skills/{{PROJECT_SLUG}}-review-pr/             # PR review workflow (starter)
   skills/{{PROJECT_SLUG}}-release-check/         # release readiness workflow (starter)
+  skills/{{PROJECT_SLUG}}-remember/            # add persistent memory to .ai/
 .cursor/                        # optional — if you use Cursor
   rules/project-context.mdc     # alwaysApply thin pointer to .ai/
-  skills/{{PROJECT_SLUG}}-implement-feature/     # feature workflow (starter)
-  skills/{{PROJECT_SLUG}}-review-pr/             # PR review workflow (starter)
-  skills/{{PROJECT_SLUG}}-release-check/         # release readiness workflow (starter)
 ```
 
 ## How it works
@@ -84,7 +82,7 @@ opencode.jsonc                  # opencode config: instructions → .ai/ files (
 | **opencode.jsonc** | `instructions` field explicitly loads `.ai/` files into context |
 | **`.ai/` files** | The real knowledge — project, architecture, conventions, commands, tests, security |
 | **`.cursor/rules/`** | Optional: `alwaysApply` rule reinforcing `.ai/` reads (Cursor Agent only) |
-| **`.cursor/skills/`** | Optional: Cursor-native workflows (`{{PROJECT_SLUG}}-implement-feature`, `-review-pr`, `-release-check`) |
+| **`.claude/skills/`** | Project workflows + `remember` for adding facts to `.ai/` — discovered by Claude Code and Cursor |
 | **block-dangerous.sh** | PreToolUse hook: blocks catastrophic commands before execution |
 | **post-edit-check.sh** | PostToolUse hook: formats file + runs lightweight checks after edits |
 | **Subagents** | Read-only auditors tailored to this repo's specific recurring mistakes |
@@ -96,7 +94,8 @@ See [`skills/ai-initializer/references/architecture.md`](skills/ai-initializer/r
 - **Two thin entries beat a symlink.** `CLAUDE.md` is a real file (not a symlink) — more robust, can contain Claude-specific notes.
 - **Shared `.ai/` beats a monolithic file.** Focused files are easy to scan, easy to edit independently, fewer merge conflicts.
 - **opencode.jsonc `instructions` is native.** Guaranteed loading mechanism, not a hope that the agent reads a file list.
-- **Cursor is optional.** Cursor auto-loads `AGENTS.md` + `CLAUDE.md`; add `.cursor/` only when you want stronger `.ai/` integration and Cursor-native skills.
+- **Cursor is optional.** Cursor auto-loads `AGENTS.md` + `CLAUDE.md`; add `.cursor/rules/` only when you want stronger `.ai/` integration. Workflows live in `.claude/skills/`.
+- **Persistent memory.** Use `/{{PROJECT_SLUG}}-remember` to add facts to `.ai/`; agents propose saving stable conventions with your confirmation.
 - **One knowledge source per topic.** If updating a build command means touching two files, the architecture is broken.
 
 ## Repository layout

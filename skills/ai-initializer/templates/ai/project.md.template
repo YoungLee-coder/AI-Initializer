@@ -5,3 +5,7 @@
 ## Language
 
 {{RESPONSE_LANGUAGE}}
+
+## Persistent memory
+
+Shared facts agents should retain live in `.ai/` files (not `AGENTS.md` or `CLAUDE.md`). Add or update via `/{{PROJECT_SLUG}}-remember` or ask to "remember this." Agents propose saving stable conventions they discover — confirm before writing.

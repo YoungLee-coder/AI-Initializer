@@ -33,6 +33,8 @@ One short paragraph. What it is, who uses it, and the **one thing that shapes ho
 
 The **Language** subsection: one line. The language AI agents should use when responding. Example: "Respond in Chinese (zh-CN)." or "Respond in English." or "Respond in the same language as the user's prompt." Default is English if the user doesn't specify. This governs chat replies, commit messages, code comments suggested by the agent, and subagent output. It does not change the language of the code itself. This is a project-level preference stored in `.ai/project.md`; individuals can override it in `AGENTS.local.md` or `CLAUDE.local.md`.
 
+**Persistent memory** subsection: one short paragraph pointing to `/{{PROJECT_SLUG}}-remember` and that agents propose saving stable conventions with user confirmation. See `templates/ai/project.md.template`.
+
 ### `.ai/architecture.md`
 
 **Repository Map**: bullet per significant dir/file: `path/ — what lives here and its responsibility`. Read a file or two when a dir's purpose is ambiguous. Call out the entry point. This is the section agents use most — make it accurate.
@@ -93,4 +95,4 @@ AGENTS.md and CLAUDE.md are thin — they contain only:
 
 They **never** duplicate content from `.ai/` files. If you're tempted to write the same rule in AGENTS.md and `.ai/security.md`, you're doing it wrong.
 
-**Cursor (optional):** if the user confirmed Cursor in step 2b, `.cursor/rules/project-context.mdc` and `.cursor/skills/` follow the same thin-pointer rules — defer the `.ai/` file index to `CLAUDE.md`, never copy `.ai/` content. See `references/cursor-adapters.md`.
+**Cursor (optional):** if the user confirmed Cursor in step 2b, `.cursor/rules/project-context.mdc` follows the same thin-pointer rules — defer the `.ai/` file index to `CLAUDE.md`, never copy `.ai/` content. Workflows stay in `.claude/skills/`. See `references/cursor-adapters.md`.

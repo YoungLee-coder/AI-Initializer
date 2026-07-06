@@ -12,4 +12,5 @@ Project knowledge is distributed across `.ai/` (shared with opencode). Read thes
 
 Claude-specific notes:
 - {{CLAUDE_SPECIFIC_NOTE: e.g. "Always use Edit tool over Write for existing files." or "Prefer Bash for running tests."}}
+- **Persistent memory:** when you notice a stable convention, command, or gotcha missing from `.ai/`, propose saving it and ask for confirmation before writing. Use `/{{PROJECT_SLUG}}-remember` or route per `.ai/project.md` Persistent memory section.
 - Put personal overrides in `CLAUDE.local.md` (gitignored).

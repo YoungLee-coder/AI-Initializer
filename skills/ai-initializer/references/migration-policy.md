@@ -6,10 +6,10 @@ How ai-initializer upgrades existing scaffolds. Read this at the start of step 1
 
 | Constant | Value | Meaning |
 |---|---|---|
-| **Current version** | `4` | Latest `<!-- ai-init-version: N -->` in `AGENTS.md` |
+| **Current version** | `6` | Latest `<!-- ai-init-version: N -->` in `AGENTS.md` |
 | **Migration window** | `2` | Number of **incremental** version bumps we maintain |
 
-**Minimum version for incremental upgrade** = current version − migration window → **v2** (when current is 4).
+**Minimum version for incremental upgrade** = current version − migration window → **v4** (when current is 6).
 
 Versions **below** that threshold (v1, unversioned monolithic installs, or missing marker with legacy layout) use **full re-scaffold** — not a chained migration path.
 

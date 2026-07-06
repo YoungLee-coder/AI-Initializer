@@ -11,6 +11,7 @@ Project knowledge lives in `.ai/`. **Read the relevant `.ai/` files before non-t
 
 Cursor-specific notes:
 - {{CURSOR_SPECIFIC_NOTE: e.g. "Prefer the Edit tool over Write for existing files." or "Use the Task tool with subagent_type explore for broad codebase searches."}}
+- **Persistent memory:** when you notice a stable convention, command, or gotcha missing from `.ai/`, propose saving it and ask for confirmation before writing. Invoke `/{{PROJECT_SLUG}}-remember` or follow `.ai/project.md` Persistent memory section.
 - Personal overrides: create `AGENTS.local.md` or `CLAUDE.local.md` at the repo root (gitignored).
 
 Do not duplicate `.ai/` content here — update `.ai/` files when project knowledge changes.
